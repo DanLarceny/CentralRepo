@@ -81,11 +81,3 @@ body:
       placeholder: GitHub username
     validations:
       required: true
-
-  - type: checkboxes
-    id: confirmation
-    attributes:
-      label: Confirmation
-      options:
-        - label: I have permission to share this repository.
-          required: true
