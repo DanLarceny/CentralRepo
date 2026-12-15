@@ -1,0 +1,15 @@
+[
+  {
+    "id": "sample-demo",
+    "name": "Sample STU Demo",
+    "description": "A sample demo used to test the STU Demo Hub.",
+    "solutionArea": "Data & AI",
+    "repositoryUrl": "https://github.com/DanLarceny/enterprise-customer-portal",
+    "videoUrl": "",
+    "tags": [
+      "demo",
+      "poc"
+    ],
+    "owner": "Brendan"
+  }
+]
