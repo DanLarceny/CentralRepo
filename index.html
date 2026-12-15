@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STU Demo Hub</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1100px;
+      margin: auto;
+      padding: 40px 20px;
+      background: #f5f5f5;
+    }
+
+    h1 {
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    #demos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .demo-card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+
+    .demo-card h2 {
+      margin-top: 0;
+    }
+
+    .tags {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .repo-link {
+      display: inline-block;
+      text-decoration: none;
+      background: #24292f;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 6px;
+    }
+
+    .repo-link:hover {
+      background: #444c56;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>STU Demo Hub</h1>
+  <p class="subtitle">Discover demos created by the STU community.</p>
+
+  <div id="demos"></div>
+
+  <script>
+    fetch("catalog/demos.json")
+      .then(response => response.json())
+      .then(demos => {
+
+        const container = document.getElementById("demos");
+
+        demos.forEach(demo => {
+
+          const card = document.createElement("div");
+          card.className = "demo-card";
+
+          card.innerHTML = `
+            <h2>${demo.name}</h2>
+            <p>${demo.description}</p>
+
+            <p><strong>Solution Area:</strong> ${demo.solutionArea}</p>
+            <p><strong>Owner:</strong> ${demo.owner}</p>
+
+            <p class="tags">
+              ${demo.tags.join(" • ")}
+            </p>
+
+            <a
+              class="repo-link"
+              href="${demo.repositoryUrl}"
+              target="_blank"
+            >
+              View Repository
+            </a>
+          `;
+
+          container.appendChild(card);
+        });
+
+      })
+      .catch(error => {
+        document.getElementById("demos").innerHTML =
+          "<p>Unable to load demos.</p>";
+
+        console.error(error);
+      });
+  </script>
+
+</body>
+</html>
