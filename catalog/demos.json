@@ -25,31 +25,5 @@
       "POC"
     ],
     "owner": "Brendan"
-  },
-  {
-    "id": "apps-demo-poc",
-    "name": "Apps & AI Demo",
-    "description": "A test Apps and AI demo for the STU Demo Hub.",
-    "solutionArea": "Apps & AI",
-    "repositoryUrl": "https://github.com/DanLarceny/test-demo-2",
-    "videoUrl": "",
-    "tags": [
-      "Apps",
-      "AI",
-      "POC"
-    ],
-    "owner": "Brendan"
-  },
-  {
-    "id": "test",
-    "name": "test",
-    "description": "test",
-    "solutionArea": "Developer",
-    "repositoryUrl": "https://github.com/DanLarceny/enterprise-engineering-standards",
-    "videoUrl": "",
-    "tags": [
-      "Fabric"
-    ],
-    "owner": "Brendan"
   }
 ]
