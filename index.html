@@ -1,27 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>STU Demo Hub</title>
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
       max-width: 1100px;
       margin: auto;
       padding: 40px 20px;
       background: #f5f5f5;
+      color: #24292f;
+    }
+
+    /* Header */
+
+    .header {
+      margin-bottom: 32px;
     }
 
     h1 {
-      margin-bottom: 5px;
+      margin: 0 0 6px 0;
+      font-size: 32px;
     }
 
     .subtitle {
-      color: #666;
-      margin-bottom: 30px;
+      color: #656d76;
+      margin: 0;
+      font-size: 16px;
     }
+
+    /* Demo grid */
 
     #demos {
       display: grid;
@@ -29,88 +46,260 @@
       gap: 20px;
     }
 
+    /* Demo card */
+
     .demo-card {
       background: white;
-      padding: 20px;
-      border-radius: 8px;
-      border: 1px solid #ddd;
+      padding: 22px;
+      border-radius: 10px;
+      border: 1px solid #d0d7de;
+
+      display: flex;
+      flex-direction: column;
     }
 
     .demo-card h2 {
-      margin-top: 0;
+      margin: 0 0 10px 0;
+      font-size: 21px;
     }
 
-    .tags {
-      color: #666;
+    .description {
+      color: #57606a;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .meta {
       font-size: 14px;
+      margin: 5px 0;
+    }
+
+    /* Tags */
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
       margin-bottom: 20px;
     }
 
-    .repo-link {
+    .tag {
+      background: #ddf4ff;
+      color: #0969da;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .button {
       display: inline-block;
       text-decoration: none;
-      background: #24292f;
-      color: white;
       padding: 10px 14px;
       border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .repo-link {
+      background: #24292f;
+      color: white;
     }
 
     .repo-link:hover {
       background: #444c56;
     }
+
+    .video-link {
+      background: #0969da;
+      color: white;
+    }
+
+    .video-link:hover {
+      background: #0550ae;
+    }
+
+    /* Messages */
+
+    .message {
+      background: white;
+      padding: 20px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+    }
+
+    /* Mobile */
+
+    @media (max-width: 600px) {
+      body {
+        padding: 25px 15px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      #demos {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
+
 </head>
 
 <body>
 
-  <h1>STU Demo Hub</h1>
-  <p class="subtitle">Discover demos created by the STU community.</p>
+  <div class="header">
+    <h1>STU Demo Hub</h1>
+    <p class="subtitle">
+      Discover demos created by the STU community.
+    </p>
+  </div>
 
-  <div id="demos"></div>
+  <div id="demos">
+    <p>Loading demos...</p>
+  </div>
 
   <script>
+
     fetch("catalog/demos.json")
-      .then(response => response.json())
+
+      .then(response => {
+
+        if (!response.ok) {
+          throw new Error("Unable to load demo catalogue.");
+        }
+
+        return response.json();
+
+      })
+
       .then(demos => {
 
         const container = document.getElementById("demos");
 
+        container.innerHTML = "";
+
+        if (!Array.isArray(demos) || demos.length === 0) {
+
+          container.innerHTML = `
+            <div class="message">
+              <p>No demos have been added yet.</p>
+            </div>
+          `;
+
+          return;
+        }
+
         demos.forEach(demo => {
 
           const card = document.createElement("div");
+
           card.className = "demo-card";
 
+          /* Build tags */
+
+          let tagsHTML = "";
+
+          if (Array.isArray(demo.tags)) {
+
+            tagsHTML = demo.tags
+              .map(tag => `<span class="tag">${tag}</span>`)
+              .join("");
+
+          }
+
+          /* Build video button only if videoUrl exists */
+
+          let videoButton = "";
+
+          if (demo.videoUrl) {
+
+            videoButton = `
+              <a
+                class="button video-link"
+                href="${demo.videoUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Watch Demo
+              </a>
+            `;
+
+          }
+
+          /* Build demo card */
+
           card.innerHTML = `
+
             <h2>${demo.name}</h2>
-            <p>${demo.description}</p>
 
-            <p><strong>Solution Area:</strong> ${demo.solutionArea}</p>
-            <p><strong>Owner:</strong> ${demo.owner}</p>
-
-            <p class="tags">
-              ${demo.tags.join(" • ")}
+            <p class="description">
+              ${demo.description}
             </p>
 
-            <a
-              class="repo-link"
-              href="${demo.repositoryUrl}"
-              target="_blank"
-            >
-              View Repository
-            </a>
+            <p class="meta">
+              <strong>Solution Area:</strong>
+              ${demo.solutionArea}
+            </p>
+
+            <p class="meta">
+              <strong>Owner:</strong>
+              ${demo.owner}
+            </p>
+
+            <div class="tags">
+              ${tagsHTML}
+            </div>
+
+            <div class="actions">
+
+              <a
+                class="button repo-link"
+                href="${demo.repositoryUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Repository
+              </a>
+
+              ${videoButton}
+
+            </div>
+
           `;
 
           container.appendChild(card);
+
         });
 
       })
+
       .catch(error => {
-        document.getElementById("demos").innerHTML =
-          "<p>Unable to load demos.</p>";
 
         console.error(error);
+
+        document.getElementById("demos").innerHTML = `
+          <div class="message">
+            <strong>Unable to load demos.</strong>
+            <p>Please check catalog/demos.json.</p>
+          </div>
+        `;
+
       });
+
   </script>
 
 </body>
+
 </html>
