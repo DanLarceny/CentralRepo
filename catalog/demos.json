@@ -1,5 +1,5 @@
 [
-  {
+    {
     "id": "sample-demo",
     "name": "Sample STU Demo",
     "description": "A sample demo used to test the STU Demo Hub.",
@@ -12,7 +12,6 @@
     ],
     "owner": "Brendan"
   }
-  
   {
     "id": "fabric-demo-poc",
     "name": "Fabric Demo",
