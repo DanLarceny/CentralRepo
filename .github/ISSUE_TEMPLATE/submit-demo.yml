@@ -1,0 +1,91 @@
+name: Submit a Demo
+description: Submit your GitHub demo to the STU Demo Hub
+title: "[Demo Submission\]: "
+labels:
+  - demo-submission
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # Submit your demo
+
+        Thanks for contributing to the STU Demo Hub.
+
+        Fill in the information below to register your demo.
+
+  - type: input
+    id: demo-name
+    attributes:
+      label: Demo Name
+      description: What is your demo called?
+      placeholder: e.g. Fabric Customer Insights
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Briefly explain what the demo demonstrates.
+      placeholder: Describe the scenario and what someone will learn from the demo.
+    validations:
+      required: true
+
+  - type: input
+    id: repository
+    attributes:
+      label: GitHub Repository
+      description: Paste the URL of your GitHub repository.
+      placeholder: https://github.com/username/repository
+    validations:
+      required: true
+
+  - type: input
+    id: video
+    attributes:
+      label: Demo Video
+      description: Paste a link to the demo video if one exists.
+      placeholder: https://...
+
+  - type: dropdown
+    id: solution-area
+    attributes:
+      label: Solution Area
+      description: Which solution area best fits this demo?
+      options:
+        - Data & AI
+        - Apps & AI
+        - Security
+        - Modern Work
+        - Azure
+        - Developer
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Add some technologies or topics associated with the demo.
+      placeholder: Fabric, Power BI, Copilot
+    validations:
+      required: true
+
+  - type: input
+    id: owner
+    attributes:
+      label: Demo Owner
+      description: Who maintains this demo?
+      placeholder: Your name or GitHub username
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: I have permission to share this repository.
+          required: true
