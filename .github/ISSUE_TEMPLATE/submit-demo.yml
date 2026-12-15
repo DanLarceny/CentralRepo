@@ -1,6 +1,6 @@
 name: Submit a Demo
 description: Submit your GitHub demo to the STU Demo Hub
-title: "[Demo Submission\]: "
+title: "Demo Submission: "
 labels:
   - demo-submission
 
@@ -19,7 +19,7 @@ body:
     attributes:
       label: Demo Name
       description: What is your demo called?
-      placeholder: e.g. Fabric Customer Insights
+      placeholder: Fabric Customer Insights
     validations:
       required: true
 
@@ -46,7 +46,7 @@ body:
     attributes:
       label: Demo Video
       description: Paste a link to the demo video if one exists.
-      placeholder: https://...
+      placeholder: https://example.com/video
 
   - type: dropdown
     id: solution-area
@@ -54,8 +54,8 @@ body:
       label: Solution Area
       description: Which solution area best fits this demo?
       options:
-        - Data & AI
-        - Apps & AI
+        - Data and AI
+        - Apps and AI
         - Security
         - Modern Work
         - Azure
@@ -68,7 +68,7 @@ body:
     id: tags
     attributes:
       label: Tags
-      description: Add some technologies or topics associated with the demo.
+      description: Add technologies or topics associated with the demo.
       placeholder: Fabric, Power BI, Copilot
     validations:
       required: true
@@ -78,7 +78,7 @@ body:
     attributes:
       label: Demo Owner
       description: Who maintains this demo?
-      placeholder: Your name or GitHub username
+      placeholder: GitHub username
     validations:
       required: true
 
