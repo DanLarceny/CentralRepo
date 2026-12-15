@@ -39,5 +39,17 @@
       "POC"
     ],
     "owner": "Brendan"
+  },
+  {
+    "id": "test",
+    "name": "test",
+    "description": "test",
+    "solutionArea": "Developer",
+    "repositoryUrl": "https://github.com/DanLarceny/enterprise-engineering-standards",
+    "videoUrl": "",
+    "tags": [
+      "Fabric"
+    ],
+    "owner": "Brendan"
   }
 ]
