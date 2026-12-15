@@ -12,4 +12,33 @@
     ],
     "owner": "Brendan"
   }
+  
+  {
+    "id": "fabric-demo-poc",
+    "name": "Fabric Demo",
+    "description": "A test Microsoft Fabric demo for the STU Demo Hub.",
+    "solutionArea": "Data & AI",
+    "repositoryUrl": "https://github.com/DanLarceny/test-demo-1",
+    "videoUrl": "",
+    "tags": [
+      "Fabric",
+      "Data",
+      "POC"
+    ],
+    "owner": "Brendan"
+  },
+  {
+    "id": "apps-demo-poc",
+    "name": "Apps & AI Demo",
+    "description": "A test Apps and AI demo for the STU Demo Hub.",
+    "solutionArea": "Apps & AI",
+    "repositoryUrl": "https://github.com/DanLarceny/test-demo-2",
+    "videoUrl": "",
+    "tags": [
+      "Apps",
+      "AI",
+      "POC"
+    ],
+    "owner": "Brendan"
+  }
 ]
