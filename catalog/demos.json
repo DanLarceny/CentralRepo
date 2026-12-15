@@ -25,5 +25,18 @@
       "POC"
     ],
     "owner": "Brendan"
+  },
+  {
+    "id": "test-demo-2",
+    "name": "test demo 2",
+    "description": "test",
+    "solutionArea": "Azure",
+    "repositoryUrl": "https://github.com/DanLarceny/test-demo-2",
+    "videoUrl": "",
+    "tags": [
+      "PowerBI",
+      "Copilot"
+    ],
+    "owner": "Brendan"
   }
 ]
