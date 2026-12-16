@@ -3,297 +3,133 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SG SE Solution Hub</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f6f8fa; color: #1f2328; }
-    .container { max-width: 1200px; margin: auto; padding: 40px 20px 60px; }
-
-    /* Header */
-    .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
-    .header h1 { margin: 0 0 8px; font-size: 34px; }
-    .subtitle { margin: 0; color: #656d76; font-size: 16px; }
-    .submit-link { background: #1f883d; color: white; text-decoration: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; white-space: nowrap; }
-    .submit-link:hover { background: #1a7f37; }
-
-    /* Search and filters */
-    .controls { background: white; border: 1px solid #d0d7de; border-radius: 10px; padding: 20px; margin-bottom: 24px; }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; }
-    label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 600; color: #57606a; }
-    input, select { width: 100%; padding: 10px 12px; border: 1px solid #d0d7de; border-radius: 6px; background: white; color: #24292f; font-size: 14px; }
-    input:focus, select:focus { outline: 2px solid #0969da; outline-offset: -1px; border-color: #0969da; }
-    select:disabled { background: #f6f8fa; color: #8c959f; }
-    .results-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
-    #result-count { color: #656d76; font-size: 14px; }
-    .clear-button { background: transparent; border: 0; color: #0969da; cursor: pointer; font-size: 14px; font-weight: 600; padding: 6px; }
-    .clear-button:hover { text-decoration: underline; }
-
-    /* Cards */
-    #demos { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
-    .demo-card { background: white; padding: 22px; border-radius: 10px; border: 1px solid #d0d7de; display: flex; flex-direction: column; min-height: 300px; transition: transform .15s ease, box-shadow .15s ease; }
-    .demo-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.08); }
-    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .pill { padding: 4px 9px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-    .pill.pod { background: #fff1e5; color: #9a4b00; }
-    .pill.area { background: #ddf4ff; color: #0969da; }
-    .pill.type { background: #f6f8fa; color: #57606a; border: 1px solid #d0d7de; }
-    .demo-card h2 { margin: 0 0 4px; font-size: 20px; }
-    .project { font-size: 13px; color: #656d76; margin-bottom: 12px; }
-    .use-case { line-height: 1.5; margin: 0 0 10px; }
-    details { margin: 0 0 12px; font-size: 14px; color: #57606a; }
-    summary { cursor: pointer; color: #0969da; font-weight: 600; font-size: 13px; }
-    details p { line-height: 1.5; margin: 8px 0 0; }
-    .meta { font-size: 13px; color: #656d76; margin-bottom: 12px; line-height: 1.6; }
-    .meta strong { color: #57606a; font-weight: 600; }
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
-    .tag { background: #f6f8fa; border: 1px solid #d0d7de; color: #57606a; padding: 3px 8px; border-radius: 20px; font-size: 12px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
-    .button { display: inline-block; text-decoration: none; padding: 8px 13px; border-radius: 6px; font-size: 14px; font-weight: 600; }
-    .repo-link { background: #24292f; color: white; }
-    .repo-link:hover { background: #444c56; }
-    .video-link { background: #0969da; color: white; }
-    .video-link:hover { background: #0550ae; }
-    .other-link { background: white; color: #24292f; border: 1px solid #d0d7de; }
-    .other-link:hover { background: #f6f8fa; }
-    .message { grid-column: 1 / -1; background: white; padding: 30px; border: 1px solid #d0d7de; border-radius: 10px; text-align: center; color: #656d76; }
-
-    @media (max-width: 650px) {
-      .container { padding: 25px 15px 40px; }
-      .header h1 { font-size: 27px; }
-      #demos { grid-template-columns: 1fr; }
-    }
-  </style>
+  <meta name="description" content="Explore demos, discover solutions, and build your next customer conversation with the SG STU Community.">
+  <title>Demo collection | SG STU Community</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <div class="container">
+  <a class="skip-link" href="#collection">Skip to demos</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="icon-filter" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9l-6 3V5a2 2 0 0 1 2-2Z"/><path d="M7 8h10M7 12h7"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="icon-deck" viewBox="0 0 24 24"><path d="M4 3h16v13H4zM12 16v5m-4 0 4-3 4 3M8 11V8m4 3V6m4 5V9"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 5C8 2 3 4 3 4v15s5-2 9 1c4-3 9-1 9-1V4s-5-2-9 1Zm0 0v15"/></symbol>
+  </svg>
 
-    <div class="header">
-      <div>
-        <h1>SG SE Solution Hub</h1>
-        <p class="subtitle">Demos, solution accelerators, decks and videos shared by Singapore SEs.</p>
-      </div>
-      <a id="submit-link" class="submit-link" href="#" hidden>Submit a demo</a>
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="./" aria-label="SG STU Community home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>SG STU <strong>Community</strong><small>BUILD. SHARE. INSPIRE.</small></span></a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#collection" aria-current="page">Browse demos <span id="nav-count" class="nav-count">...</span></a>
+        <a class="nav-link" href="#contribute">Contribute</a>
+        <a class="nav-link github-link" href="https://github.com/DanLarceny/CentralRepo" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+      </nav>
+      <a class="button primary nav-submit" href="https://github.com/DanLarceny/CentralRepo/issues/new?template=submit-demo.yml" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">+</span> Share a demo</a>
     </div>
+  </header>
 
-    <div class="controls">
-      <label for="search">Search</label>
-      <input id="search" type="search" placeholder="Search by name, use case, product, owner...">
-
-      <div class="filters">
-        <div><label for="f-pod">Pod</label><select id="f-pod"></select></div>
-        <div><label for="f-industry">Industry</label><select id="f-industry"></select></div>
-        <div><label for="f-product">Product</label><select id="f-product"></select></div>
-        <div><label for="f-area">Solution area</label><select id="f-area"></select></div>
-        <div><label for="f-type">Type</label><select id="f-type"></select></div>
+  <div class="page-shell chat-collapsed">
+    <div class="filter-rail">
+      <div class="rail-header">
+        <div class="rail-heading"><svg class="icon" aria-hidden="true"><use href="#icon-filter"/></svg><h2 id="discovery-title">Filters</h2></div>
+        <span id="filter-total" hidden></span>
+        <button id="toggle-filters" class="filters-toggle" type="button" aria-expanded="false" aria-controls="discovery"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg><span id="filter-toggle-label" class="sr-only">Expand filters</span></button>
       </div>
-
-      <div class="results-bar">
-        <span id="result-count">Loading demos...</span>
-        <button id="clear-filters" class="clear-button" type="button">Clear filters</button>
-      </div>
+      <aside id="discovery" class="discovery-panel filter-sidebar" aria-labelledby="discovery-title">
+        <p id="catalog-notice" class="catalog-notice" role="status" hidden></p>
+        <div class="solution-row"><span class="filter-label">Solution areas</span><div id="area-filters" class="area-filters" role="group" aria-label="Filter by solution area"></div></div>
+        <div class="filter-row">
+          <span class="filter-label"><svg class="icon" aria-hidden="true"><use href="#icon-filter"/></svg> Refine by</span>
+          <div id="metadata-filters" class="metadata-filters"></div>
+          <span class="filter-help">Choose multiple values in each filter</span>
+        </div>
+        <div class="resource-row"><span>Ready-to-use resources</span><div id="resource-filters" role="group" aria-label="Filter by available resources"></div></div>
+        <div id="active-filters" class="active-filters" aria-label="Active filters" hidden></div>
+      </aside>
     </div>
+    <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> BUILT BY THE SG STU COMMUNITY</div>
+        <h1 id="page-title">Great conversations<br>start with a <span>great demo.</span></h1>
+        <p>Your next customer story is already taking shape. Discover solutions, explore real use cases, and make the community's best work your starting point.</p>
+        <div class="hero-actions"><a class="button primary" href="#collection">Explore the collection <span aria-hidden="true">&#8595;</span></a><span class="hero-note">For Solution Engineers. By Solution Engineers.</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="art-tile tile-back"><svg class="icon"><use href="#icon-code"/></svg><i></i><i></i><i></i><span>IDEAS INTO IMPACT</span></div>
+        <div class="art-tile tile-front"><span class="art-spark">&#10023;</span><strong>Show what's possible.</strong><div class="art-line"></div><div class="art-line short"></div><div class="art-tags"><span>Build</span><span>Discover</span></div><div class="art-bottom"><span class="status-dot"></span> SG STU Community <span>&#8599;</span></div></div>
+        <span class="floating-label label-code"><svg class="icon"><use href="#icon-code"/></svg> Community powered</span>
+        <span class="floating-label label-play"><svg class="icon"><use href="#icon-play"/></svg> Customer conversation ready</span>
+        <span class="art-star star-one">&#10022;</span>
+      </div>
+      <div class="hero-stats" aria-label="Catalog overview">
+        <div><strong id="demo-total">&mdash;</strong><span>Community demos</span></div>
+        <div><strong id="area-total">&mdash;</strong><span>Solution areas represented</span></div>
+        <div><strong id="tech-total">&mdash;</strong><span>Products &amp; topics</span></div>
+        <div><strong id="owner-total">&mdash;</strong><span>Project owners</span></div>
+      </div>
+    </section>
 
-    <div id="demos"><div class="message">Loading demos...</div></div>
+    <section id="collection" class="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading"><div><div class="eyebrow">LESS SEARCHING. MORE SHOWING.</div><h2 id="catalog-title">Find your next showcase<span>.</span></h2></div><span class="collection-note"><span class="status-dot"></span> Shared knowledge. Real possibilities.</span></div>
+      <div id="industry-legend" class="industry-legend" role="group" aria-label="Industry colour guide"><span class="legend-label">Industry colours</span></div>
+      <div class="collection-layout">
+        <div class="collection-results">
+          <div class="search-wrapper"><label class="sr-only" for="search">Search the collection</label><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><input id="search" type="search" placeholder="Search demos, products, scenarios..." autocomplete="off"></div>
+          <div class="results-bar">
+            <p id="result-count" role="status" aria-live="polite">Loading the collection...</p>
+            <div class="result-actions"><button id="clear-filters" class="text-button" type="button" hidden>Clear all filters</button><label class="sr-only" for="sort">Sort demos</label><select id="sort"><option value="catalog">Catalog order</option><option value="name">Name: A to Z</option><option value="owner">Owner: A to Z</option></select><div class="view-switch" role="group" aria-label="Display mode"><button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg></button><button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg></button></div></div>
+          </div>
+          <p id="sample-notice" class="sample-notice" hidden></p>
+          <div id="demos" aria-busy="true"><div class="message"><span class="loading-dot"></span> Loading community demos...</div></div>
+          <p class="catalog-note">Community-maintained information. Unspecified fields are shown as missing, not inferred.</p>
+          <noscript><p class="message">Enable JavaScript to search and browse the demo collection. You can also <a href="catalog/demos.json">view the catalog directly</a>.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <section id="contribute" class="contribute"><div class="contribute-icon" aria-hidden="true">&#10023;</div><div><div class="eyebrow">GOOD WORK DESERVES AN AUDIENCE</div><h2>Your demo. Someone else's next big idea.</h2><p>Share your solution, its business story, and the resources to help another engineer bring it to life.</p></div><a class="button secondary" href="https://github.com/DanLarceny/CentralRepo/issues/new?template=submit-demo.yml" target="_blank" rel="noopener noreferrer">Contribute a demo <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a></section>
+    <footer class="footer"><span><strong>SG STU Community</strong> <span aria-hidden="true">&middot;</span> Built on shared knowledge.</span><span>Stay curious. Keep building.</span></footer>
+  </main>
+    <div class="chat-rail">
+      <div class="rail-header">
+        <div class="rail-heading"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg><h2 id="chat-title">Demo assistant</h2></div>
+        <span class="chat-preview">PREVIEW</span>
+        <button id="toggle-chat" class="chat-toggle" type="button" aria-expanded="false" aria-controls="chat-panel" aria-label="Open demo assistant" title="Open demo assistant"><svg class="icon chat-collapse-icon" aria-hidden="true"><use href="#icon-chevron"/></svg><svg class="icon chat-open-icon" aria-hidden="true"><use href="#icon-chat"/></svg></button>
+      </div>
+      <aside id="chat-panel" class="chat-panel" aria-labelledby="chat-title" hidden>
+        <div id="chat-scroll" class="chat-scroll">
+          <div class="chat-intro"><span class="chat-avatar" aria-hidden="true"><svg class="icon"><use href="#icon-chat"/></svg></span><h3>Your next demo<br>starts here.</h3><p>A space to discover solutions and prepare your next customer conversation.</p></div>
+          <div id="chat-messages" class="chat-messages" role="log" aria-label="Demo assistant conversation" aria-live="polite" aria-relevant="additions text">
+            <div class="chat-message assistant"><span class="chat-speaker">Demo assistant</span><p>Hi! What would you like to showcase? Try a suggested prompt to preview the chat experience.</p></div>
+          </div>
+          <div id="chat-suggestions" class="chat-suggestions" role="group" aria-label="Suggested chat prompts">
+            <button type="button">Find a customer service demo</button>
+            <button type="button">Show me AI solutions</button>
+            <button type="button">Help me prepare a demo</button>
+          </div>
+        </div>
+        <form id="chat-form" class="chat-composer">
+          <label class="sr-only" for="chat-input">Message the demo assistant</label>
+          <div class="chat-input-row"><input id="chat-input" type="text" placeholder="Ask about demos..." maxlength="500" autocomplete="off" required aria-describedby="chat-disclaimer"><button class="chat-send" type="submit" aria-label="Send message"><svg class="icon" aria-hidden="true"><use href="#icon-send"/></svg></button></div>
+          <p id="chat-disclaimer">UI preview only. No AI connected. Messages stay on this page.</p>
+        </form>
+      </aside>
+    </div>
   </div>
 
-  <script>
-    /*
-      Reads catalog/demos.json (written by the approval workflow).
-      Older entries only have: id, name, description, solutionArea, repositoryUrl, videoUrl, tags, owner.
-      Newer entries add the names agreed with Ai Ying's page (solutionAreas, productsAndServices, scenarios,
-      businessUseCase, businessImpact, repositoryUrls, deckUrl, deploymentUrl, deploymentInstructions,
-      prerequisites, contributors) and ours (pod, industries, project, assetType, backupOwner, otherLinks).
-      Every field below is optional, so all kinds display.
-    */
-
-    let allDemos = [];
-    const $ = id => document.getElementById(id);
-    const searchInput = $("search");
-    const demoContainer = $("demos");
-    const resultCount = $("result-count");
-
-    // Each filter: the URL parameter it is saved under, its "all" label, and how to read its values from a demo.
-    const FILTERS = {
-      pod:      { el: $("f-pod"),      all: "All pods",           values: d => list(d.pod) },
-      industry: { el: $("f-industry"), all: "All industries",     values: d => list(d.industries) },
-      product:  { el: $("f-product"),  all: "All products",       values: d => products(d) },
-      area:     { el: $("f-area"),     all: "All solution areas", values: d => list(d.solutionAreas).length ? list(d.solutionAreas) : list(d.solutionArea) },
-      type:     { el: $("f-type"),     all: "All types",          values: d => list(d.assetType) }
-    };
-
-    function list(v) {
-      if (Array.isArray(v)) return v.filter(Boolean).map(String);
-      return v ? [String(v)] : [];
-    }
-
-    // Escape text before writing it into HTML: submissions come from many contributors.
-    function escapeHTML(value) {
-      return String(value ?? "")
-        .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;").replaceAll("'", "&#039;");
-    }
-
-    // Only allow http(s) links, so a submitted "javascript:" link can never run.
-    function safeUrl(value) {
-      try {
-        const u = new URL(String(value || "").trim());
-        return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
-      } catch { return ""; }
-    }
-
-    // "Submit a demo" opens this repository's form. Works on <owner>.github.io/<repo>/ pages.
-    (function setSubmitLink() {
-      const owner = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "";
-      const repo = location.pathname.split("/").filter(Boolean)[0];
-      if (owner && repo) {
-        const a = $("submit-link");
-        a.href = `https://github.com/${owner}/${repo}/issues/new?template=submit-demo.yml`;
-        a.target = "_blank"; a.rel = "noopener noreferrer"; a.hidden = false;
-      }
-    })();
-
-    function fillSelect(key, demos) {
-      const f = FILTERS[key];
-      const keep = f.el.value;
-      const values = [...new Set(demos.flatMap(f.values))].sort((a, b) => a.localeCompare(b));
-      f.el.innerHTML = `<option value="all">${f.all}</option>` +
-        values.map(v => `<option value="${escapeHTML(v)}">${escapeHTML(v)}</option>`).join("");
-      f.el.value = values.includes(keep) ? keep : "all";
-      f.el.disabled = values.length === 0;
-    }
-
-    // Industry options follow the chosen pod, so FSI only shows FSI industries.
-    function refreshIndustryOptions() {
-      const pod = FILTERS.pod.el.value;
-      fillSelect("industry", pod === "all" ? allDemos : allDemos.filter(d => list(d.pod).includes(pod)));
-    }
-
-    function matches(demo, query) {
-      for (const [key, f] of Object.entries(FILTERS)) {
-        const chosen = f.el.value;
-        if (chosen !== "all" && !f.values(demo).includes(chosen)) return false;
-      }
-      if (!query) return true;
-      const text = [
-        demo.name, demo.project, useCaseOf(demo), demo.businessImpact, demo.description, demo.owner, demo.backupOwner,
-        ...list(demo.scenarios),
-        ...Object.values(FILTERS).flatMap(f => f.values(demo)),
-        ...list(demo.tags), ...list(demo.contributors)
-      ].join(" ").toLowerCase();
-      return query.split(/\s+/).every(word => text.includes(word));
-    }
-
-    const products = d => list(d.productsAndServices).length ? list(d.productsAndServices) : list(d.products);
-    const useCaseOf = d => d.businessUseCase || d.useCase || "";
-
-    function card(demo) {
-      const pods = list(demo.pod).map(p => `<span class="pill pod">${escapeHTML(p)}</span>`);
-      const areas = FILTERS.area.values(demo).map(a => `<span class="pill area">${escapeHTML(a)}</span>`);
-      const types = list(demo.assetType).map(t => `<span class="pill type">${escapeHTML(t)}</span>`);
-
-      // Lead with the solution summary; the business use case and impact sit under "Business story".
-      const summary = demo.description || useCaseOf(demo);
-      const story = [
-        useCaseOf(demo) && useCaseOf(demo).trim() !== summary.trim() ? `<p><strong>Use case:</strong> ${escapeHTML(useCaseOf(demo))}</p>` : "",
-        demo.businessImpact ? `<p><strong>Impact:</strong> ${escapeHTML(demo.businessImpact)}</p>` : ""
-      ].join("");
-
-      // Chips: products, industries and scenarios for new entries, Brendan's free tags for older ones.
-      const chips = products(demo).length || list(demo.industries).length || list(demo.scenarios).length
-        ? [...products(demo), ...list(demo.industries), ...list(demo.scenarios)]
-        : list(demo.tags);
-
-      const meta = [];
-      if (demo.owner) meta.push(`<strong>Owner:</strong> ${escapeHTML(demo.owner)}`);
-      if (demo.backupOwner) meta.push(`<strong>Backup:</strong> ${escapeHTML(demo.backupOwner)}`);
-      if (list(demo.contributors).length) meta.push(`<strong>With:</strong> ${escapeHTML(list(demo.contributors).join(", "))}`);
-
-      const links = [];
-      const repo = safeUrl(demo.repositoryUrl);
-      if (repo) links.push(`<a class="button repo-link" href="${escapeHTML(repo)}" target="_blank" rel="noopener noreferrer">View repository</a>`);
-      const deck = safeUrl(demo.deckUrl);
-      if (deck) links.push(`<a class="button other-link" href="${escapeHTML(deck)}" target="_blank" rel="noopener noreferrer">Open deck</a>`);
-      const deploy = safeUrl(demo.deploymentUrl);
-      if (deploy) links.push(`<a class="button other-link" href="${escapeHTML(deploy)}" target="_blank" rel="noopener noreferrer">How to deploy</a>`);
-      const video = safeUrl(demo.videoUrl);
-      if (video) links.push(`<a class="button video-link" href="${escapeHTML(video)}" target="_blank" rel="noopener noreferrer">Watch video</a>`);
-      String(demo.otherLinks || "").split(/\s+/).map(safeUrl).filter(Boolean).forEach((u, i) =>
-        links.push(`<a class="button other-link" href="${escapeHTML(u)}" target="_blank" rel="noopener noreferrer">Link ${i + 1}</a>`));
-
-      const el = document.createElement("div");
-      el.className = "demo-card";
-      el.innerHTML = `
-        <div class="pills">${pods.join("")}${areas.join("")}${types.join("")}</div>
-        <h2>${escapeHTML(demo.name)}</h2>
-        ${demo.project && demo.project !== demo.name ? `<div class="project">Project: ${escapeHTML(demo.project)}</div>` : `<div class="project"></div>`}
-        <p class="use-case">${escapeHTML(summary)}</p>
-        ${story ? `<details><summary>Business story</summary>${story}</details>` : ""}
-        ${meta.length ? `<div class="meta">${meta.join(" &middot; ")}</div>` : ""}
-        <div class="tags">${chips.map(c => `<span class="tag">${escapeHTML(c)}</span>`).join("")}</div>
-        <div class="actions">${links.join("")}</div>`;
-      return el;
-    }
-
-    function render() {
-      const query = searchInput.value.trim().toLowerCase();
-      const shown = allDemos.filter(d => matches(d, query));
-      resultCount.textContent = `${shown.length} of ${allDemos.length} ${allDemos.length === 1 ? "item" : "items"}`;
-      demoContainer.innerHTML = "";
-      if (!shown.length) {
-        demoContainer.innerHTML = `<div class="message"><strong>Nothing matches.</strong><p>Try fewer filters or a different search.</p></div>`;
-      } else {
-        shown.forEach(d => demoContainer.appendChild(card(d)));
-      }
-      saveToUrl();
-    }
-
-    // Filters are kept in the address, so a filtered view can be shared as a link (e.g. ?pod=FSI&product=Foundry).
-    function saveToUrl() {
-      const p = new URLSearchParams();
-      if (searchInput.value.trim()) p.set("q", searchInput.value.trim());
-      for (const [key, f] of Object.entries(FILTERS)) if (f.el.value !== "all") p.set(key, f.el.value);
-      const qs = p.toString();
-      history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
-    }
-
-    function loadFromUrl() {
-      const p = new URLSearchParams(location.search);
-      searchInput.value = p.get("q") || "";
-      for (const [key, f] of Object.entries(FILTERS)) {
-        const v = p.get(key);
-        if (v && [...f.el.options].some(o => o.value === v)) f.el.value = v;
-        if (key === "pod") refreshIndustryOptions();
-      }
-    }
-
-    searchInput.addEventListener("input", render);
-    for (const [key, f] of Object.entries(FILTERS)) {
-      f.el.addEventListener("change", () => { if (key === "pod") refreshIndustryOptions(); render(); });
-    }
-    $("clear-filters").addEventListener("click", () => {
-      searchInput.value = "";
-      Object.values(FILTERS).forEach(f => f.el.value = "all");
-      refreshIndustryOptions();
-      render();
-      searchInput.focus();
-    });
-
-    fetch("catalog/demos.json", { cache: "no-store" })
-      .then(r => { if (!r.ok) throw new Error("Unable to load the catalogue."); return r.json(); })
-      .then(demos => {
-        if (!Array.isArray(demos)) throw new Error("The catalogue must be a list.");
-        // Newest approvals first; older entries without a date keep their order at the end.
-        allDemos = demos.map((d, i) => ({ ...d, _i: i }))
-          .sort((a, b) => String(b.submission?.approvedOn || "").localeCompare(String(a.submission?.approvedOn || "")) || a._i - b._i);
-        Object.keys(FILTERS).forEach(k => fillSelect(k, allDemos));
-        loadFromUrl();
-        render();
-      })
-      .catch(err => {
-        console.error(err);
-        resultCount.textContent = "Unable to load demos";
-        demoContainer.innerHTML = `<div class="message"><strong>Unable to load demos.</strong><p>Please check catalog/demos.json.</p></div>`;
-      });
-  </script>
+  <dialog id="project-dialog" aria-labelledby="project-title"><div class="dialog-shell"><button id="close-dialog" class="icon-button close-dialog" type="button" aria-label="Close project details" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button><div id="project-content"></div></div></dialog>
 </body>
 </html>
