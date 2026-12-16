@@ -1,0 +1,91 @@
+---
+name: publish-demo
+description: Prepare and submit a demo, solution accelerator, deck or video to the SG SE Solution Hub. Reads the code, drafts every field of the hub's submission form, checks for secrets, makes an org copy of private or laptop code, then opens the form already filled in. Use when an SE says publish, submit, share or add my demo to the hub.
+argument-hint: "[demo folder or GitHub link; default: this folder]"
+---
+
+# Publish a demo to the SG SE Solution Hub
+
+Goal: **one review table, one reply, one command, one click.** Do not ask questions one at a time.
+The rules (allowed values, word limits, required fields) are in [SUBMISSION-RULES.md](./SUBMISSION-RULES.md);
+the script refreshes that file from the hub every run, so always use the values the plan prints.
+
+Run the script with `py` on Windows (`python3` elsewhere), using this skill's folder:
+`py "$HOME/.copilot/skills/publish-demo/publish.py" <command>`
+
+The first time, tell the SE once: *"When VS Code asks to run the publish script, choose **Always Allow** for this
+command so it doesn't ask again."* Never use bypass or autopilot modes.
+
+## 1. Defaults (first time only)
+
+If the plan says no defaults are saved, ask ONE question: their alias, a backup colleague's alias, and their usual pod
+(FSI, GLC or Central Government). Then run `setup --alias <a> --backup <b> --pod <pod>`.
+
+## 2. Plan
+
+Run `plan <source>`, where source is the folder the SE named, a GitHub link, or `.` for the open folder.
+Read its output, then read the README, the dependency files and the main code yourself.
+
+## 3. Draft and confirm in ONE message
+
+Show one numbered table and nothing else above it except a one-line summary of where the code lives and what will happen
+(the plan's WHERE IT LIVES line, in plain words):
+
+| # | Field | Proposed value |
+|---|---|---|
+| 1 | Demo Name | ... |
+| 2 | Project | an EXISTING PROJECTS name if this is part of one, else a new name |
+| 3 | Business Use Case | customer problem and outcome, **50 words or fewer**, no customer names |
+| 4 | Description | what someone sees when they run or open it, **80 words or fewer** (see "Writing rows 3 and 4") |
+| 5 | Pod | the SE's usual pod unless the code clearly says otherwise |
+| 6 | Industries | from that pod's list, or Cross-industry |
+| 7 | Products | 1 to 5, from the PRODUCT HINTS plus your own reading; say which files point to each |
+| 8 | Asset Type | usually Demo |
+| 9 | Demo Owner / Backup Owner | from YOUR DEFAULTS |
+| 10 | Links and contributors | video, decks, other links found in the README; contributors from PEOPLE IN THE GIT HISTORY if it is a team project |
+
+Count the words in rows 3 and 4 yourself before showing them.
+
+**Writing rows 3 and 4.** These appear on the hub page, so write them for an SE deciding whether to reuse the demo:
+- Row 3 is the customer's problem and the outcome, in business words. Row 4 is what the demo does: the flow or screens,
+  what goes in and what comes out, and the main products doing the work. Present tense, plain words, no marketing.
+- Never review, rate or critique the code in either row (no "only contains", "does not yet", "basic", "well built").
+  If the code looks incomplete or is only a starter, say so as an SE TO CONFIRM line under the table, not in the description.
+- If you cannot tell what the demo does from the code and README, leave row 4 blank and ask the SE for one sentence.
+- Bad: "The repository currently contains a short README and SDK imports only."
+  Good: "Classifies an incoming insurance claim, drafts a summary for the handler and routes it to the right queue, using Foundry for reasoning and Azure AI Search over past claims."
+ Under the table, list every line from
+MUST FIX (these block submission: the SE must fix them first) and SE TO CONFIRM (replying yes confirms them).
+End with exactly: **"Reply yes to submit, or reply with changes (e.g. `5 GLC, 7 Fabric`)."**
+
+If the SE replies with changes, apply them and show only the changed rows, with the same closing line.
+
+## 4. Submit
+
+When the SE replies yes, write the values file named in the plan's last line, using the field ids from
+SUBMISSION-RULES.md as keys, for example:
+
+```toml
+demo-name = "Multi-cloud SRE agent"
+project = "Multi-cloud SRE"
+use-case = "..."
+description = "..."
+pod = "FSI"
+industries = ["Banking"]
+products = ["Foundry", "AKS"]
+asset-type = "Demo"
+video = "https://..."
+other-links = "https://..."
+contributors = ["colleague_microsoft"]
+```
+
+Then run ONE command: `submit <source>` (add `--ack-warnings` only if the SE confirmed SE TO CONFIRM lines).
+The script checks the same rules the hub checks, makes the org copy if needed, and opens the pre-filled form.
+Tell the SE: **"The form is open in your browser with everything filled in. Check it and click Submit. The hub's
+check will comment within a minute, then a panel member approves it."**
+If the script STOPPED, explain the reason in plain words and what to change; never work around a secrets block.
+
+## Updating later
+
+At the next good checkpoint of a snapshot demo, run `submit <source> --update`: it pushes newer files to the
+same org copy, and the hub link keeps working. For linked repositories nothing is needed.
