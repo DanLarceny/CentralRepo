@@ -35,27 +35,32 @@ Show one numbered table and nothing else above it except a one-line summary of w
 |---|---|---|
 | 1 | Demo Name | ... |
 | 2 | Project | an EXISTING PROJECTS name if this is part of one, else a new name |
-| 3 | Business Use Case | customer problem and outcome, **50 words or fewer**, no customer names |
-| 4 | Description | what someone sees when they run or open it, **80 words or fewer** (see "Writing rows 3 and 4") |
-| 5 | Pod | the SE's usual pod unless the code clearly says otherwise |
-| 6 | Industries | from that pod's list, or Cross-industry |
-| 7 | Products | 1 to 5, from the PRODUCT HINTS plus your own reading; say which files point to each |
-| 8 | Asset Type | usually Demo |
-| 9 | Demo Owner / Backup Owner | from YOUR DEFAULTS |
-| 10 | Links and contributors | video, decks, other links found in the README; contributors from PEOPLE IN THE GIT HISTORY if it is a team project |
+| 3 | Solution Summary | what the demo does and what someone sees when they run it, **50 words or fewer** (see "Writing rows 3 to 5") |
+| 4 | Business Use Case | optional: customer problem and outcome, **50 words or fewer**, no customer names |
+| 5 | Business Impact | optional: always leave blank and ask the SE (see "Writing rows 3 to 5") |
+| 6 | Pod | the SE's usual pod unless the code clearly says otherwise |
+| 7 | Industries | from that pod's list, or Cross-industry |
+| 8 | Products | 1 to 5, from the PRODUCT HINTS plus your own reading; say which files point to each. Solution Area is worked out from these, so never ask for it |
+| 9 | Business Scenarios | 1 to 3 short scenario tags, e.g. claims triage, knowledge search |
+| 10 | Asset Type | usually Demo |
+| 11 | Demo Owner / Backup Owner | from YOUR DEFAULTS |
+| 12 | Deployment | Deployment Guide URL (the README section, e.g. `...#deployment`), Deployment Instructions (**50 words or fewer**) and Prerequisites (one per line), only from what the README says; blank if it says nothing |
+| 13 | Links and contributors | video, deck and other links found in the README; contributors from PEOPLE IN THE GIT HISTORY if it is a team project |
 
-Count the words in rows 3 and 4 yourself before showing them.
+Count the words in rows 3, 4 and 12 yourself before showing them.
 
-**Writing rows 3 and 4.** These appear on the hub page, so write them for an SE deciding whether to reuse the demo:
-- Row 3 is the customer's problem and the outcome, in business words. Row 4 is what the demo does: the flow or screens,
-  what goes in and what comes out, and the main products doing the work. Present tense, plain words, no marketing.
+**Writing rows 3 to 5.** These appear on the hub page, so write them for an SE deciding whether to reuse the demo:
+- Row 3 is what the demo does: the flow or screens, what goes in and what comes out, and the main products doing
+  the work. Row 4 is the customer's problem and the outcome, in business words. Present tense, plain words, no marketing.
 - Never review, rate or critique the code in either row (no "only contains", "does not yet", "basic", "well built").
-  If the code looks incomplete or is only a starter, say so as an SE TO CONFIRM line under the table, not in the description.
-- If you cannot tell what the demo does from the code and README, leave row 4 blank and ask the SE for one sentence.
+  If the code looks incomplete or is only a starter, say so as an SE TO CONFIRM line under the table, not in the summary.
+- If you cannot tell what the demo does from the code and README, leave row 3 blank and ask the SE for one sentence.
 - Bad: "The repository currently contains a short README and SDK imports only."
   Good: "Classifies an incoming insurance claim, drafts a summary for the handler and routes it to the right queue, using Foundry for reasoning and Azure AI Search over past claims."
-  
- Under the table, list every line from
+- Row 5: never write a business impact yourself and never invent a metric. Show it blank and add an SE TO CONFIRM
+  line: "Any real result to add as Business Impact (optional, 50 words or fewer)?"
+
+Under the table, list every line from
 MUST FIX (these block submission: the SE must fix them first) and SE TO CONFIRM (replying yes confirms them).
 End with exactly: **"Reply yes to submit, or reply with changes (e.g. `5 GLC, 7 Fabric`)."**
 
@@ -69,20 +74,25 @@ SUBMISSION-RULES.md as keys, for example:
 ```toml
 demo-name = "Multi-cloud SRE agent"
 project = "Multi-cloud SRE"
-use-case = "..."
 description = "..."
+use-case = "..."
 pod = "FSI"
 industries = ["Banking"]
 products = ["Foundry", "AKS"]
+scenarios = ["Incident triage"]
 asset-type = "Demo"
+deployment-url = "https://github.com/.../#deployment"
+deployment-instructions = "..."
+prerequisites = ["Azure subscription with Foundry access", "Python 3.11"]
 video = "https://..."
+presentation = "https://..."
 other-links = "https://..."
 contributors = ["colleague_microsoft"]
 ```
 
 Then run ONE command: `submit <source>` (add `--ack-warnings` only if the SE confirmed SE TO CONFIRM lines).
 The script checks the same rules the hub checks, makes the org copy if needed, and opens the pre-filled form.
-Tell the SE: **"The form is open in your browser with everything filled in. Check it and click Submit. The hub's
+Tell the SE: **"The form is open in your browser with everything filled in. Check it, tick the ownership box at the bottom and click Submit. The hub's
 check will comment within a minute, then a panel member approves it."**
 If the script STOPPED, explain the reason in plain words and what to change; never work around a secrets block.
 

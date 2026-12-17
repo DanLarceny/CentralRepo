@@ -100,8 +100,10 @@
     /*
       Reads catalog/demos.json (written by the approval workflow).
       Older entries only have: id, name, description, solutionArea, repositoryUrl, videoUrl, tags, owner.
-      Newer entries add: project, useCase, pod, industries, products, solutionAreas, assetType,
-      backupOwner, contributors, otherLinks. Every field below is optional, so both kinds display.
+      Newer entries add the names agreed with Ai Ying's page (solutionAreas, productsAndServices, scenarios,
+      businessUseCase, businessImpact, repositoryUrls, deckUrl, deploymentUrl, deploymentInstructions,
+      prerequisites, contributors) and ours (pod, industries, project, assetType, backupOwner, otherLinks).
+      Every field below is optional, so all kinds display.
     */
 
     let allDemos = [];
@@ -114,7 +116,7 @@
     const FILTERS = {
       pod:      { el: $("f-pod"),      all: "All pods",           values: d => list(d.pod) },
       industry: { el: $("f-industry"), all: "All industries",     values: d => list(d.industries) },
-      product:  { el: $("f-product"),  all: "All products",       values: d => list(d.products) },
+      product:  { el: $("f-product"),  all: "All products",       values: d => products(d) },
       area:     { el: $("f-area"),     all: "All solution areas", values: d => list(d.solutionAreas).length ? list(d.solutionAreas) : list(d.solutionArea) },
       type:     { el: $("f-type"),     all: "All types",          values: d => list(d.assetType) }
     };
@@ -173,25 +175,32 @@
       }
       if (!query) return true;
       const text = [
-        demo.name, demo.project, demo.useCase, demo.description, demo.owner, demo.backupOwner,
+        demo.name, demo.project, useCaseOf(demo), demo.businessImpact, demo.description, demo.owner, demo.backupOwner,
+        ...list(demo.scenarios),
         ...Object.values(FILTERS).flatMap(f => f.values(demo)),
         ...list(demo.tags), ...list(demo.contributors)
       ].join(" ").toLowerCase();
       return query.split(/\s+/).every(word => text.includes(word));
     }
 
+    const products = d => list(d.productsAndServices).length ? list(d.productsAndServices) : list(d.products);
+    const useCaseOf = d => d.businessUseCase || d.useCase || "";
+
     function card(demo) {
       const pods = list(demo.pod).map(p => `<span class="pill pod">${escapeHTML(p)}</span>`);
       const areas = FILTERS.area.values(demo).map(a => `<span class="pill area">${escapeHTML(a)}</span>`);
       const types = list(demo.assetType).map(t => `<span class="pill type">${escapeHTML(t)}</span>`);
 
-      // Lead with the business use case; fall back to the description for older entries.
-      const useCase = demo.useCase || demo.description || "";
-      const showDetails = demo.description && demo.useCase && demo.description.trim() !== demo.useCase.trim();
+      // Lead with the solution summary; the business use case and impact sit under "Business story".
+      const summary = demo.description || useCaseOf(demo);
+      const story = [
+        useCaseOf(demo) && useCaseOf(demo).trim() !== summary.trim() ? `<p><strong>Use case:</strong> ${escapeHTML(useCaseOf(demo))}</p>` : "",
+        demo.businessImpact ? `<p><strong>Impact:</strong> ${escapeHTML(demo.businessImpact)}</p>` : ""
+      ].join("");
 
-      // Chips: products and industries for new entries, Brendan's free tags for older ones.
-      const chips = list(demo.products).length || list(demo.industries).length
-        ? [...list(demo.products), ...list(demo.industries)]
+      // Chips: products, industries and scenarios for new entries, Brendan's free tags for older ones.
+      const chips = products(demo).length || list(demo.industries).length || list(demo.scenarios).length
+        ? [...products(demo), ...list(demo.industries), ...list(demo.scenarios)]
         : list(demo.tags);
 
       const meta = [];
@@ -202,6 +211,10 @@
       const links = [];
       const repo = safeUrl(demo.repositoryUrl);
       if (repo) links.push(`<a class="button repo-link" href="${escapeHTML(repo)}" target="_blank" rel="noopener noreferrer">View repository</a>`);
+      const deck = safeUrl(demo.deckUrl);
+      if (deck) links.push(`<a class="button other-link" href="${escapeHTML(deck)}" target="_blank" rel="noopener noreferrer">Open deck</a>`);
+      const deploy = safeUrl(demo.deploymentUrl);
+      if (deploy) links.push(`<a class="button other-link" href="${escapeHTML(deploy)}" target="_blank" rel="noopener noreferrer">How to deploy</a>`);
       const video = safeUrl(demo.videoUrl);
       if (video) links.push(`<a class="button video-link" href="${escapeHTML(video)}" target="_blank" rel="noopener noreferrer">Watch video</a>`);
       String(demo.otherLinks || "").split(/\s+/).map(safeUrl).filter(Boolean).forEach((u, i) =>
@@ -213,8 +226,8 @@
         <div class="pills">${pods.join("")}${areas.join("")}${types.join("")}</div>
         <h2>${escapeHTML(demo.name)}</h2>
         ${demo.project && demo.project !== demo.name ? `<div class="project">Project: ${escapeHTML(demo.project)}</div>` : `<div class="project"></div>`}
-        <p class="use-case">${escapeHTML(useCase)}</p>
-        ${showDetails ? `<details><summary>What the demo shows</summary><p>${escapeHTML(demo.description)}</p></details>` : ""}
+        <p class="use-case">${escapeHTML(summary)}</p>
+        ${story ? `<details><summary>Business story</summary>${story}</details>` : ""}
         ${meta.length ? `<div class="meta">${meta.join(" &middot; ")}</div>` : ""}
         <div class="tags">${chips.map(c => `<span class="tag">${escapeHTML(c)}</span>`).join("")}</div>
         <div class="actions">${links.join("")}</div>`;

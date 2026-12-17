@@ -9,7 +9,7 @@ The code stays in each demo's own repository; this hub holds the catalogue, the 
 
 | Your situation | What to do | Effort |
 |---|---|---|
-| The code is already in an org repository, or a public one | **New issue → Submit a demo or solution.** Fill in the first five fields: name, project, business use case (50 words or fewer), repository link, backup owner. | 2 minutes |
+| The code is already in an org repository, or a public one | **New issue → Submit a demo or solution.** Fill in the first five fields: name, project, solution summary (50 words or fewer), repository link, backup owner. Tick the ownership box at the bottom. | 2 minutes |
 | You use VS Code with GitHub Copilot, or the code is private or only on your laptop | Run **`/publish-demo`** in Copilot Chat in your demo's folder. It reads the code, drafts everything, makes an org copy if needed and opens the form already filled in. You check one table and click Submit. | 5 minutes |
 
 Then: the automatic check comments within a minute (ready for review, or what to fix). A panel member approves it,

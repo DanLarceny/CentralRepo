@@ -396,7 +396,9 @@ def cmd_plan(a) -> None:
         say(f"  {pod} industries: {', '.join(inds)}, or {rules['tagging']['cross_industry']}")
     say(f"  products (1 to {rules['limits']['max_products']}): " + "; ".join(rules["products"]))
     say(f"  asset types: {', '.join(rules['tagging']['asset_types'])}")
-    say(f"  limits: use case {rules['limits']['use_case_max_words']} words, description {rules['limits']['description_max_words']} words")
+    say(f"  solution areas (worked out from products, never typed): {', '.join(rules['tagging']['solution_areas'])}")
+    longs = [f["label"] for f in rules["fields"] if f.get("kind") == "long" and f["id"] != "other-links"]
+    say(f"  limits: {rules['limits']['text_max_words']} words or fewer each for {', '.join(longs)}")
     guess = (info["repo"] or (info["local"].name if info["local"] else "")).replace("-", " ").replace("_", " ")
     say(f"NAME GUESS: {guess}")
     if needs_snapshot(info, False):
@@ -462,7 +464,7 @@ def push_snapshot(src: Path, files: list[str], org: str, name: str, e: dict, upd
         return "unchanged"
     git("commit", "-q", "-m", f"{'Update' if update else 'Snapshot'}: {e['demo-name']} ({date.today().isoformat()})", cwd=work)
     if not update:
-        code, _, err = gh("repo", "create", f"{org}/{name}", "--internal", "--description", (e.get("use-case") or e["demo-name"])[:350])
+        code, _, err = gh("repo", "create", f"{org}/{name}", "--internal", "--description", (e.get("description") or e["demo-name"])[:350])
         if code != 0:
             raise RuntimeError(f"could not create {org}/{name}: {err}")
     git("push", "-q", url + ".git", "HEAD:main", cwd=work)
@@ -533,7 +535,8 @@ def cmd_submit(a) -> None:
     values = {f["id"]: e.get(f["id"]) for f in rules["fields"]}
     url = hr.prefill_url(values, rules)
     dropped = []
-    for fid in ("other-links", "description", "contributors", "tags"):
+    for fid in ("deployment-instructions", "prerequisites", "other-links", "business-impact",
+                "use-case", "contributors", "tags", "description"):
         if len(url) <= URL_LIMIT:
             break
         values[fid] = ""

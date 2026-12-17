@@ -9,7 +9,7 @@ body:
     attributes:
       value: |
         # Submit to the SG SE Solution Hub
-        Only the first five fields are needed to submit. The rest can be left blank: the automatic check tells you what is still needed before approval.
+        Only the first five fields and the ownership tick at the bottom are needed to submit. The rest can be left blank: the automatic check tells you what is still needed before approval.
         Using VS Code? Run `/publish-demo` in your demo's folder instead; it fills all of this in for you.
         Rules: see SUBMISSION-RULES.md in this repository.
   - type: input
@@ -29,11 +29,11 @@ body:
     validations:
       required: true
   - type: textarea
-    id: use-case
+    id: description
     attributes:
-      label: "Business Use Case"
-      description: "The customer problem and the outcome, in 50 words or fewer. No customer names."
-      placeholder: "Officers spend hours triaging cases by hand. An agent classifies each case, drafts a reply and routes it, cutting triage time."
+      label: "Solution Summary"
+      description: "What the demo does and what someone will see when they run it, 50 words or fewer."
+      placeholder: "Classifies each incoming case, drafts a reply and routes it to the right team, using Foundry and Azure AI Search."
     validations:
       required: true
   - type: input
@@ -56,12 +56,20 @@ body:
     attributes:
       value: |
         ---
-        **Everything below is optional when you submit.** Fill in what you can; the check lists what is still needed before approval.
+        **Everything below is optional when you submit, except the ownership tick at the very bottom.** Fill in what you can; the check lists what is still needed before approval.
   - type: textarea
-    id: description
+    id: use-case
     attributes:
-      label: "Description"
-      description: "What someone will see in the demo, 80 words or fewer. Leave blank and the check will ask for it (or the AI check will draft it, once enabled)."
+      label: "Business Use Case"
+      description: "Optional. The customer problem and the outcome, 50 words or fewer. No customer names."
+      placeholder: "Officers spend hours triaging cases by hand. An agent classifies each case, drafts a reply and routes it, cutting triage time."
+    validations:
+      required: false
+  - type: textarea
+    id: business-impact
+    attributes:
+      label: "Business Impact"
+      description: "Optional. The value, 50 words or fewer. Only real, confirmed results; don't invent metrics."
     validations:
       required: false
   - type: input
@@ -89,6 +97,14 @@ body:
     validations:
       required: false
   - type: input
+    id: scenarios
+    attributes:
+      label: "Business Scenarios"
+      description: "Short business scenario tags, comma-separated."
+      placeholder: "Case triage, Knowledge search"
+    validations:
+      required: false
+  - type: input
     id: asset-type
     attributes:
       label: "Asset Type"
@@ -112,6 +128,36 @@ body:
       placeholder: "https://"
     validations:
       required: false
+  - type: input
+    id: presentation
+    attributes:
+      label: "Presentation Deck"
+      description: "Link to a deck. Prefer a team site link over your own OneDrive."
+      placeholder: "https://"
+    validations:
+      required: false
+  - type: input
+    id: deployment-url
+    attributes:
+      label: "Deployment Guide URL"
+      description: "Link to the deployment section of the README or docs."
+      placeholder: "https://github.com/owner/repository#deployment"
+    validations:
+      required: false
+  - type: textarea
+    id: deployment-instructions
+    attributes:
+      label: "Deployment Instructions"
+      description: "The deployment steps in brief, 50 words or fewer. Only what the README says."
+    validations:
+      required: false
+  - type: textarea
+    id: prerequisites
+    attributes:
+      label: "Prerequisites"
+      description: "Services, permissions and tools needed, one per line."
+    validations:
+      required: false
   - type: textarea
     id: other-links
     attributes:
@@ -133,3 +179,10 @@ body:
       description: "Your GitHub username. Blank means whoever submits this form."
     validations:
       required: false
+  - type: checkboxes
+    id: ownership-confirmation
+    attributes:
+      label: "Ownership Confirmation"
+      options:
+        - label: "I have confirmed the demo owner, backup owner and any listed contributors."
+          required: true

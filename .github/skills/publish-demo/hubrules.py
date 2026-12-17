@@ -80,6 +80,17 @@ def split_list(value) -> list[str]:
     return out
 
 
+def split_lines(value) -> list[str]:
+    """One item per line (commas allowed inside an item), e.g. prerequisites."""
+    items = value if isinstance(value, list) else (value or "").splitlines()
+    out: list[str] = []
+    for it in items:
+        it = re.sub(r"^\s*[-*]\s+", "", str(it)).strip()
+        if it and it not in out:
+            out.append(it)
+    return out
+
+
 def norm_repo(url: str) -> str:
     m = REPO_URL.match((url or "").strip())
     return f"https://github.com/{m.group(1)}/{m.group(2)}" if m else (url or "").strip()
@@ -123,7 +134,7 @@ def render_issue_body(values: dict, rules: dict) -> str:
     for f in rules["fields"]:
         v = values.get(f["id"], "")
         if isinstance(v, list):
-            v = ", ".join(v)
+            v = ("\n" if f.get("kind") == "lines" else ", ").join(v)
         out.append(f"### {f['label']}\n\n{v.strip() if v and v.strip() else '_No response_'}\n")
     return "\n".join(out)
 
@@ -135,6 +146,8 @@ def normalise(raw: dict, rules: dict, author: str = "") -> dict:
         kind = f.get("kind", "text")
         if kind == "list":
             e[f["id"]] = split_list(v)
+        elif kind == "lines":
+            e[f["id"]] = split_lines(v)
         elif kind == "users":
             e[f["id"]] = [x.lstrip("@") for x in split_list(v)]
         elif kind == "user":
@@ -160,18 +173,17 @@ def check(e: dict, rules: dict, catalogue: list, phase: str = "approve") -> dict
         if needed and not e.get(f["id"]):
             errors.append(f"**{f['label']}** is missing.")
 
-    n = word_count(e.get("use-case", ""))
-    if n > lim["use_case_max_words"]:
-        errors.append(f"**Business Use Case** is {n} words; the limit is {lim['use_case_max_words']}.")
+    for f in rules["fields"]:
+        if f.get("kind") == "long" and f["id"] != "other-links":
+            n = word_count(e.get(f["id"], ""))
+            if n > lim["text_max_words"]:
+                errors.append(f"**{f['label']}** is {n} words; the limit is {lim['text_max_words']}.")
     if "\n\n" in e.get("use-case", "").strip():
         warnings.append("**Business Use Case** should be one paragraph.")
-    n = word_count(e.get("description", ""))
-    if n > lim["description_max_words"]:
-        errors.append(f"**Description** is {n} words; the limit is {lim['description_max_words']}.")
 
     if e.get("repository") and not REPO_URL.match(e["repository"]):
         errors.append("**GitHub Repository** must look like https://github.com/owner/repository.")
-    for fid in ("video",):
+    for fid in ("video", "presentation", "deployment-url"):
         if e.get(fid) and not e[fid].startswith("https://"):
             errors.append(f"**{rules['_by_id'][fid]['label']}** must be an https:// link.")
 
@@ -204,6 +216,9 @@ def check(e: dict, rules: dict, catalogue: list, phase: str = "approve") -> dict
         else:
             prods.append(c)
             a = rules["products"][c]["area"]
+            if a not in tag.get("solution_areas", [a]):
+                errors.append(f"SUBMISSION-RULES.md maps **{c}** to '{a}', which is not in tagging.solution_areas; "
+                              "a maintainer needs to fix the rules file.")
             if a not in areas:
                 areas.append(a)
     if prods:
@@ -232,7 +247,8 @@ def check(e: dict, rules: dict, catalogue: list, phase: str = "approve") -> dict
     for d in catalogue:
         if demo_id and d.get("id") == demo_id:
             errors.append(f"A demo called '{d.get('name')}' is already in the catalogue; choose another name.")
-        if e.get("repository") and norm_repo(d.get("repositoryUrl", "")).lower() == e["repository"].lower():
+        known = {norm_repo(u).lower() for u in [d.get("repositoryUrl", ""), *d.get("repositoryUrls", [])] if u}
+        if e.get("repository") and e["repository"].lower() in known:
             errors.append(f"This repository is already in the catalogue as '{d.get('name')}'.")
 
     proj = e.get("project", "")
@@ -249,27 +265,38 @@ def check(e: dict, rules: dict, catalogue: list, phase: str = "approve") -> dict
 
 
 def to_entry(e: dict, res: dict, issue: int | None = None, approver: str = "") -> dict:
-    """Catalogue entry. Keeps Brendan's keys (the search page reads them) and adds the new ones."""
+    """Catalogue entry. Brendan's original keys first (older pages read them), then the agreed names
+    (Ai Ying's page names where both sides had the field, ours where only we had it)."""
     search_tags = split_list([*e.get("products", []), *e.get("industries", []), e.get("pod", ""),
-                              e.get("project", ""), *e.get("tags", [])])
+                              e.get("project", ""), *e.get("scenarios", []), *e.get("tags", [])])
     return {
+        # Brendan's original keys
         "id": res["derived"]["id"],
         "name": e["demo-name"],
-        "description": e.get("description") or e.get("use-case", ""),
+        "description": e.get("description", ""),
         "solutionArea": e.get("solution-area", ""),
         "repositoryUrl": e["repository"],
         "videoUrl": e.get("video", ""),
         "tags": search_tags,
         "owner": e.get("owner", ""),
-        "project": e.get("project", ""),
-        "useCase": e.get("use-case", ""),
+        # names shared with Ai Ying's page
+        "solutionAreas": res["derived"]["solution_areas"],
+        "productsAndServices": e.get("products", []),
+        "scenarios": e.get("scenarios", []),
+        "businessUseCase": e.get("use-case", ""),
+        "businessImpact": e.get("business-impact", ""),
+        "repositoryUrls": [e["repository"]],
+        "deckUrl": e.get("presentation", ""),
+        "deploymentUrl": e.get("deployment-url", ""),
+        "deploymentInstructions": e.get("deployment-instructions", ""),
+        "prerequisites": e.get("prerequisites", []),
+        "contributors": e.get("contributors", []),
+        # ours only
         "pod": e.get("pod", ""),
         "industries": e.get("industries", []),
-        "products": e.get("products", []),
-        "solutionAreas": res["derived"]["solution_areas"],
+        "project": e.get("project", ""),
         "assetType": e.get("asset-type", ""),
         "backupOwner": e.get("backup-owner", ""),
-        "contributors": e.get("contributors", []),
         "otherLinks": e.get("other-links", ""),
         "submission": {"issue": issue, "approvedBy": approver, "approvedOn": date.today().isoformat()},
     }
@@ -283,7 +310,7 @@ def prefill_url(values: dict, rules: dict) -> str:
             continue
         v = values.get(f["id"])
         if isinstance(v, list):
-            v = ", ".join(v)
+            v = ("\n" if f.get("kind") == "lines" else ", ").join(v)
         if v:
             q.append((f["id"], str(v)))
     return f"https://github.com/{rules['hub']['repo']}/issues/new?" + urllib.parse.urlencode(q, quote_via=urllib.parse.quote)
