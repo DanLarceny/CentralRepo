@@ -72,14 +72,14 @@ Her page (`index.html`, `app.js`, `styles.css`) replaces ours once this is merge
 
 No other file needs to change for the redesign: the form, workflows, agent and rules don't read the page.
 
-## Settings to change after merging (in `SUBMISSION-RULES.md`, rules block)
+## Settings (already set for Brendan's repo in this pull request)
 
-| Setting | In this pull request | For Brendan's repo | For mcaps |
-|---|---|---|---|
-| `repo` | `mcaps-microsoft/sg-se-solution-hub` | `DanLarceny/CentralRepo` | the final hub name |
-| `org` | `mcaps-microsoft` | `DanLarceny` (snapshots won't work on a personal account) | `mcaps-microsoft` |
-| `approvers` | placeholders, so every approval is refused | testers' personal handles | the SE leads and SE manager |
-| `allow_self_approval` | `false` | `true` only if testing alone | Alvin to decide |
+| Setting | For Brendan's repo | For mcaps |
+|---|---|---|
+| `repo` | `DanLarceny/CentralRepo` | the final hub name |
+| `org`  | `DanLarceny` (snapshots won't work on a personal account) | `mcaps-microsoft` |
+| `approvers` | testers' personal handles | the SE leads and SE manager |
+| `allow_self_approval` | `true` only if testing alone | Alvin to decide |
 
 Repository settings: Issues on; Actions → General → Workflow permissions **Read and write** and **Allow GitHub
 Actions to create and approve pull requests**; Pages from `main`, root; labels `demo-submission`, `approved`,
