@@ -1,0 +1,312 @@
+# Submission rules: SG SE Solution Hub
+
+This one file holds every rule for putting a demo, solution accelerator, deck or video into the hub.
+Everything reads it: the submission form, the `/publish-demo` agent in VS Code, the automatic check
+on each submission and (once approved) the AI check. To change a rule, edit this file in a pull request
+that a panel member approves. The tool-readable part is the block at the end; the prose above it says
+the same thing in plain words.
+
+## If you are using Copilot without the publish-demo skill
+
+Open your demo's folder in VS Code, attach this file to Copilot Chat in Agent mode and type:
+*"Follow SUBMISSION-RULES.md to prepare my hub submission."* Copilot should then:
+
+1. Read the README, the dependency files (requirements.txt, package.json, *.csproj, bicep/terraform) and the main code.
+2. Draft every field in the table below, using only the allowed values in the rules block.
+3. Show the draft as one numbered table and ask once: "Reply yes, or reply with changes (e.g. `5 Fabric`)".
+4. Check the code for secrets, customer names and customer data, and list anything it finds.
+5. Build the pre-filled form link described under "Pre-filled form link" and give it to you to open and submit.
+
+The skill does the same thing, plus a scripted secrets scan and the one-off copy into the org, so prefer it when you can.
+
+## What every submission needs
+
+| Field | Needed to submit | Needed before approval | Usually filled by |
+|---|---|---|---|
+| Demo Name | yes | yes | SE (agent suggests) |
+| Project | yes | yes | SE: reuse an existing project's exact name to group with it |
+| Solution Summary | yes | yes | agent: what the demo does, **50 words or fewer** |
+| GitHub Repository | yes | yes | agent or SE |
+| Backup Owner | yes | yes | SE: a colleague who can look after it if you move on |
+| Pod | no | yes | agent from your saved defaults: FSI, GLC or Central Government |
+| Industries | no | yes | agent: from the pod's list, or Cross-industry |
+| Products | no | yes | agent from the code: 1 to 5 from the product list |
+| Business Scenarios | no | yes | agent: short scenario tags, e.g. claims triage, knowledge search |
+| Solution Area | no | no | not on the form: worked out from the products |
+| Business Use Case, Business Impact | no | no | optional, **50 words or fewer** each. The agent drafts the use case; it never writes the impact for you |
+| Presentation Deck, Deployment Guide URL, Deployment Instructions, Prerequisites | no | no | agent from the README where it finds them; Deployment Instructions **50 words or fewer** |
+| Asset Type, Tags, Demo Video, Other Links, Contributors, Demo Owner | no | no | optional; Demo Owner defaults to whoever submits |
+| Ownership Confirmation | yes | - | SE ticks the box on the form: the owner, backup owner and contributors are correct |
+
+## Writing rules
+
+- **Every text field is 50 words or fewer:** Solution Summary, Business Use Case, Business Impact and Deployment Instructions.
+- **Solution summary:** what the demo does and what someone will see when they run it. Describe it; don't review it.
+- **Business use case (optional):** the customer problem and the outcome, one paragraph, no customer names.
+- **Business impact (optional):** the value, in the SE's own words. Only real, confirmed results; no invented metrics.
+- **Deployment instructions and prerequisites:** only what the README or documentation actually says.
+- No customer names, logos, data or screenshots of customer systems. Use made-up sample data.
+- No secrets: keys, connection strings, tokens, passwords or .env files.
+
+## Where the code must live
+
+| Your code is... | What happens |
+|---|---|
+| in an org repository in the hub's org | linked as it is; the backup owner (and maintainers team, once it exists) become admins |
+| in a **public** repository on your own account | linked as it is; you are responsible for keeping it there |
+| in a **private** personal repository, or only on your laptop | a one-off **snapshot** of the current files is pushed to a new internal org repository named `<prefix>-<pod>-<name>`. Your own repository is not changed, so customer collaborators keep their access. Run the agent again at your next good checkpoint to push a newer snapshot. |
+
+The snapshot is a single commit of the current files, with no history, so old commits that once held a key are not copied.
+
+**Videos and decks:** keep each file under 100 MB if it goes in the repository (trim it, it does not need to be high resolution), or paste a link.
+A link to your own OneDrive or SharePoint works but breaks if you leave, so prefer a team site link when one exists.
+
+## Projects: several SEs, one solution
+
+Every submission names a **Project**. If your repository is one part of a bigger solution (for example a
+case-management solution built by three SEs), use the project's exact existing name. The agent lists the
+existing projects for you. The first person to submit a project owns it; others add themselves as Contributors.
+
+## Approval
+
+A panel member checks the submission and adds the **approved** label. Only the people listed as approvers
+in the rules block can approve; anyone else's label is removed. You cannot approve your own submission
+unless the rules block allows it. The automatic check runs again at approval, so nothing that fails the
+rules gets into the catalogue.
+
+## Pre-filled form link
+
+`https://github.com/<hub repo>/issues/new?template=submit-demo.yml&title=Demo%20Submission:%20<name>`
+followed by `&<field id>=<value>` for each field, URL-encoded. Field ids are in the rules block.
+
+## Rules block (read by the tools)
+
+<!-- rules:start -->
+```toml
+[hub]
+repo = "DanLarceny/CentralRepo"               # TO CONFIRM: final org and name (Jana); value set to test hub's owner/name
+org = "DanLarceny"                            # where snapshots of private and laptop code are created
+demo_repo_prefix = "sgse"
+maintainers_team = ""                         # e.g. "sg-se-hub-maintainers" once the team exists; made admin on every org demo repo
+catalogue_path = "catalog/demos.json"
+form_template = "submit-demo.yml"
+submission_label = "demo-submission"
+approved_label = "approved"
+ready_label = "ready-for-review"
+changes_label = "needs-changes"
+
+[approval]
+# TO CONFIRM: the SE leads' GitHub handles (Alvin, Adarsh, Akash, Vincent) and the SE manager. EMU handles look like alias_microsoft.
+# Until real handles are added, every approval is refused. For a test copy, put the testers' handles here.
+approvers = ["DanLarceny", "khaiprograms", "grumpyLah", "se-manager-handle"]
+allow_self_approval = true   # for testing only
+
+[limits]
+text_max_words = 50          # applies to every field with kind = "long" except Other Links
+max_products = 5
+video_max_mb = 100
+
+[tagging]
+cross_industry = "Cross-industry"
+asset_types = ["Demo", "Solution accelerator", "Deck", "Video", "Document"]
+default_asset_type = "Demo"
+# Solution areas (DRAFT: Ai Ying's list, Alvin to confirm). Never typed by the SE: each product below maps to one.
+solution_areas = ["Data and AI", "Apps and AI", "Security", "Modern Work", "Azure", "Developer", "Other"]
+
+# Form fields, in form order. "submit" = the form refuses to submit without it.
+# "approve" = the check refuses approval without it. kind: text, long, url, list, lines (one per line), user, users, choice.
+[[fields]]
+id = "demo-name"
+label = "Demo Name"
+kind = "text"
+submit = 1
+approve = 1
+[[fields]]
+id = "project"
+label = "Project"
+kind = "text"
+submit = 1
+approve = 1
+[[fields]]
+id = "description"
+label = "Solution Summary"
+kind = "long"
+submit = 1
+approve = 1
+[[fields]]
+id = "repository"
+label = "GitHub Repository"
+kind = "url"
+submit = 1
+approve = 1
+[[fields]]
+id = "backup-owner"
+label = "Backup Owner"
+kind = "user"
+submit = 1
+approve = 1
+[[fields]]
+id = "use-case"
+label = "Business Use Case"
+kind = "long"
+submit = 0
+approve = 0
+[[fields]]
+id = "business-impact"
+label = "Business Impact"
+kind = "long"
+submit = 0
+approve = 0
+[[fields]]
+id = "pod"
+label = "Pod"
+kind = "choice"
+submit = 0
+approve = 1
+[[fields]]
+id = "industries"
+label = "Industries"
+kind = "list"
+submit = 0
+approve = 1
+[[fields]]
+id = "products"
+label = "Products"
+kind = "list"
+submit = 0
+approve = 1
+[[fields]]
+id = "solution-area"
+label = "Solution Area"
+kind = "text"
+submit = 0
+approve = 0
+form = false                  # not asked on the form: worked out from the products
+[[fields]]
+id = "scenarios"
+label = "Business Scenarios"
+kind = "list"
+submit = 0
+approve = 1
+[[fields]]
+id = "asset-type"
+label = "Asset Type"
+kind = "choice"
+submit = 0
+approve = 0
+[[fields]]
+id = "tags"
+label = "Tags"
+kind = "list"
+submit = 0
+approve = 0
+[[fields]]
+id = "video"
+label = "Demo Video"
+kind = "url"
+submit = 0
+approve = 0
+[[fields]]
+id = "presentation"
+label = "Presentation Deck"
+kind = "url"
+submit = 0
+approve = 0
+[[fields]]
+id = "deployment-url"
+label = "Deployment Guide URL"
+kind = "url"
+submit = 0
+approve = 0
+[[fields]]
+id = "deployment-instructions"
+label = "Deployment Instructions"
+kind = "long"
+submit = 0
+approve = 0
+[[fields]]
+id = "prerequisites"
+label = "Prerequisites"
+kind = "lines"
+submit = 0
+approve = 0
+[[fields]]
+id = "other-links"
+label = "Other Links"
+kind = "long"
+submit = 0
+approve = 0
+[[fields]]
+id = "contributors"
+label = "Contributors"
+kind = "users"
+submit = 0
+approve = 0
+[[fields]]
+id = "owner"
+label = "Demo Owner"
+kind = "user"
+submit = 0
+approve = 0
+
+# Industries each pod may use (DRAFT until the pod leads confirm). Any pod may also use tagging.cross_industry.
+[pods]
+FSI = ["Banking", "Insurance", "Capital markets"]
+GLC = ["Transport", "Energy and utilities", "Telco and media", "Healthcare"]
+"Central Government" = ["Health", "Education", "Defence", "Other agencies"]
+
+# Each product has ONE solution area, from tagging.solution_areas (DRAFT mapping, Alvin to confirm). "hints" are words in code or config that suggest the product;
+# the agent shows them as evidence, the SE confirms. Add a product here in a pull request.
+[products."Microsoft 365 Copilot"]
+area = "Modern Work"
+hints = ["microsoft 365 copilot", "m365 copilot", "declarativeagent", "teamsapp.yml"]
+[products."Copilot Studio"]
+area = "Apps and AI"
+hints = ["copilot studio", ".mcs.yml", "powervirtualagents"]
+[products."Dynamics 365"]
+area = "Apps and AI"
+hints = ["dynamics 365", "crm.dynamics.com", "dataverse"]
+[products."Power Platform"]
+area = "Apps and AI"
+hints = ["power apps", "power automate", ".msapp", "powerplatform"]
+[products."GitHub Copilot"]
+area = "Developer"
+hints = ["copilot-instructions.md", ".github/skills", "github copilot"]
+[products."Foundry"]
+area = "Data and AI"
+hints = ["foundry", "azure-ai-projects", "azure.ai.projects", "azure.ai.inference", "azure-ai-inference", "azureopenai", "openai.azure.com", "ai foundry"]
+[products."Azure AI Search"]
+area = "Data and AI"
+hints = ["azure-search-documents", "search.windows.net", "searchclient", "ai search"]
+[products."Fabric"]
+area = "Data and AI"
+hints = ["fabric", "lakehouse", "onelake", "powerbi", ".pbix"]
+[products."AKS"]
+area = "Apps and AI"
+hints = ["kubectl", "managedclusters", "aks", "helm"]
+[products."Azure Functions"]
+area = "Apps and AI"
+hints = ["azure-functions", "host.json", "azure.functions", "func start"]
+[products."App Service"]
+area = "Apps and AI"
+hints = ["azurewebsites.net", "microsoft.web/sites", "az webapp"]
+[products."Azure SQL"]
+area = "Data and AI"
+hints = ["database.windows.net", "pyodbc", "microsoft.sql/servers"]
+[products."Cosmos DB"]
+area = "Data and AI"
+hints = ["azure-cosmos", "documents.azure.com", "cosmosclient"]
+[products."Sentinel"]
+area = "Security"
+hints = ["sentinel", "securityinsights", ".kql"]
+[products."Defender"]
+area = "Security"
+hints = ["defender", "microsoft.security/"]
+[products."Entra"]
+area = "Security"
+hints = ["msal", "entra id", "login.microsoftonline.com"]
+[products."Purview"]
+area = "Security"
+hints = ["purview", "microsoft.purview"]
+```
+<!-- rules:end -->

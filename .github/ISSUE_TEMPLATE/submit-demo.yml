@@ -1,5 +1,5 @@
-name: Submit a Demo
-description: Submit your GitHub demo to the STU Demo Hub
+name: Submit a demo or solution
+description: Add your demo, solution accelerator, deck or video to the SG SE Solution Hub
 title: "Demo Submission: "
 labels:
   - demo-submission
@@ -8,76 +8,181 @@ body:
   - type: markdown
     attributes:
       value: |
-        # Submit your demo
-
-        Thanks for contributing to the STU Demo Hub.
-
-        Fill in the information below to register your demo.
-
+        # Submit to the SG SE Solution Hub
+        Only the first five fields and the ownership tick at the bottom are needed to submit. The rest can be left blank: the automatic check tells you what is still needed before approval.
+        Using VS Code? Run `/publish-demo` in your demo's folder instead; it fills all of this in for you.
+        Rules: see SUBMISSION-RULES.md in this repository.
   - type: input
     id: demo-name
     attributes:
-      label: Demo Name
-      description: What is your demo called?
-      placeholder: Fabric Customer Insights
+      label: "Demo Name"
+      description: "What is it called?"
+      placeholder: "Multi-cloud SRE agent"
     validations:
       required: true
-
+  - type: input
+    id: project
+    attributes:
+      label: "Project"
+      description: "The solution this belongs to. Several repositories can share one project: reuse the exact name of an existing project to join it."
+      placeholder: "LTA case management"
+    validations:
+      required: true
   - type: textarea
     id: description
     attributes:
-      label: Description
-      description: Briefly explain what the demo demonstrates.
-      placeholder: Describe the scenario and what someone will learn from the demo.
+      label: "Solution Summary"
+      description: "What the demo does and what someone will see when they run it, 50 words or fewer."
+      placeholder: "Classifies each incoming case, drafts a reply and routes it to the right team, using Foundry and Azure AI Search."
     validations:
       required: true
-
   - type: input
     id: repository
     attributes:
-      label: GitHub Repository
-      description: Paste the URL of your GitHub repository.
-      placeholder: https://github.com/username/repository
+      label: "GitHub Repository"
+      description: "Link to the code. Org repositories and public repositories are linked as they are; for private or laptop code, run /publish-demo to make an org copy first."
+      placeholder: "https://github.com/mcaps-microsoft/sgse-fsi-my-demo"
     validations:
       required: true
-
   - type: input
-    id: video
+    id: backup-owner
     attributes:
-      label: Demo Video
-      description: Paste a link to the demo video if one exists.
-      placeholder: https://example.com/video
-
-  - type: dropdown
-    id: solution-area
-    attributes:
-      label: Solution Area
-      description: Which solution area best fits this demo?
-      options:
-        - Data and AI
-        - Apps and AI
-        - Security
-        - Modern Work
-        - Azure
-        - Developer
-        - Other
+      label: "Backup Owner"
+      description: "GitHub username of a colleague who can look after this if you move on. Must be someone other than you."
+      placeholder: "colleague_microsoft"
     validations:
       required: true
-
+  - type: markdown
+    attributes:
+      value: |
+        ---
+        **Everything below is optional when you submit, except the ownership tick at the very bottom.** Fill in what you can; the check lists what is still needed before approval.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: "Business Use Case"
+      description: "Optional. The customer problem and the outcome, 50 words or fewer. No customer names."
+      placeholder: "Officers spend hours triaging cases by hand. An agent classifies each case, drafts a reply and routes it, cutting triage time."
+    validations:
+      required: false
+  - type: textarea
+    id: business-impact
+    attributes:
+      label: "Business Impact"
+      description: "Optional. The value, 50 words or fewer. Only real, confirmed results; don't invent metrics."
+    validations:
+      required: false
+  - type: input
+    id: pod
+    attributes:
+      label: "Pod"
+      description: "One of: FSI, GLC, Central Government."
+      placeholder: "FSI"
+    validations:
+      required: false
+  - type: input
+    id: industries
+    attributes:
+      label: "Industries"
+      description: "Comma-separated, from your pod's list or Cross-industry. FSI: Banking, Insurance, Capital markets; GLC: Transport, Energy and utilities, Telco and media, Healthcare; Central Government: Health, Education, Defence, Other agencies."
+      placeholder: "Banking"
+    validations:
+      required: false
+  - type: input
+    id: products
+    attributes:
+      label: "Products"
+      description: "Comma-separated, 1 to 5: Microsoft 365 Copilot, Copilot Studio, Dynamics 365, Power Platform, GitHub Copilot, Foundry, Azure AI Search, Fabric, AKS, Azure Functions, App Service, Azure SQL, Cosmos DB, Sentinel, Defender, Entra, Purview. Spelling and capitals don't need to be exact; Solution Area is worked out from these."
+      placeholder: "Foundry, Azure AI Search"
+    validations:
+      required: false
+  - type: input
+    id: scenarios
+    attributes:
+      label: "Business Scenarios"
+      description: "Short business scenario tags, comma-separated."
+      placeholder: "Case triage, Knowledge search"
+    validations:
+      required: false
+  - type: input
+    id: asset-type
+    attributes:
+      label: "Asset Type"
+      description: "One of: Demo, Solution accelerator, Deck, Video, Document. Blank means Demo."
+      placeholder: "Demo"
+    validations:
+      required: false
   - type: input
     id: tags
     attributes:
-      label: Tags
-      description: Add technologies or topics associated with the demo.
-      placeholder: Fabric, Power BI, Copilot
+      label: "Tags"
+      description: "Extra search words, comma-separated."
+      placeholder: "case management, RAG"
     validations:
-      required: true
-
+      required: false
+  - type: input
+    id: video
+    attributes:
+      label: "Demo Video"
+      description: "Link to a video. Keep files in the repository under 100 MB, or link to a team site."
+      placeholder: "https://"
+    validations:
+      required: false
+  - type: input
+    id: presentation
+    attributes:
+      label: "Presentation Deck"
+      description: "Link to a deck. Prefer a team site link over your own OneDrive."
+      placeholder: "https://"
+    validations:
+      required: false
+  - type: input
+    id: deployment-url
+    attributes:
+      label: "Deployment Guide URL"
+      description: "Link to the deployment section of the README or docs."
+      placeholder: "https://github.com/owner/repository#deployment"
+    validations:
+      required: false
+  - type: textarea
+    id: deployment-instructions
+    attributes:
+      label: "Deployment Instructions"
+      description: "The deployment steps in brief, 50 words or fewer. Only what the README says."
+    validations:
+      required: false
+  - type: textarea
+    id: prerequisites
+    attributes:
+      label: "Prerequisites"
+      description: "Services, permissions and tools needed, one per line."
+    validations:
+      required: false
+  - type: textarea
+    id: other-links
+    attributes:
+      label: "Other Links"
+      description: "Decks, documents or anything else, one link per line."
+    validations:
+      required: false
+  - type: input
+    id: contributors
+    attributes:
+      label: "Contributors"
+      description: "GitHub usernames of others who built it, comma-separated."
+    validations:
+      required: false
   - type: input
     id: owner
     attributes:
-      label: Demo Owner
-      description: Who maintains this demo?
-      placeholder: GitHub username
+      label: "Demo Owner"
+      description: "Your GitHub username. Blank means whoever submits this form."
     validations:
-      required: true
+      required: false
+  - type: checkboxes
+    id: ownership-confirmation
+    attributes:
+      label: "Ownership Confirmation"
+      options:
+        - label: "I have confirmed the demo owner, backup owner and any listed contributors."
+          required: true

@@ -1,0 +1,25 @@
+# Runs the fixed-rule check on every submission (and every edit by the submitter) and posts one
+# checklist comment, kept up to date. Labels the issue ready-for-review or needs-changes.
+# It never approves: a panel member adds the approved label (see add-approved-demo.yml).
+name: Check submission
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    if: github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'demo-submission')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the hub (for SUBMISSION-RULES.md and the catalogue)
+        uses: actions/checkout@v4
+
+      - name: Check the submission against SUBMISSION-RULES.md
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/skills/publish-demo/hubrules.py check --event "$GITHUB_EVENT_PATH"
