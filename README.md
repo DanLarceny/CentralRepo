@@ -22,7 +22,7 @@ All the rules (fields, word limits, allowed tags, where code must live) are in [
 Needs Git, Python 3.11+ and the GitHub CLI (`winget install GitHub.cli`, then `gh auth login` with your work account).
 
 ```powershell
-gh repo clone mcaps-microsoft/sg-se-solution-hub "$env:TEMP\sg-se-hub" -- --depth 1
+gh repo clone DanLarceny/CentralRepo "$env:TEMP\sg-se-hub" -- --depth 1
 New-Item -ItemType Directory -Force "$HOME\.copilot\skills" | Out-Null
 Copy-Item -Recurse -Force "$env:TEMP\sg-se-hub\.github\skills\publish-demo" "$HOME\.copilot\skills\"
 Copy-Item -Force "$env:TEMP\sg-se-hub\SUBMISSION-RULES.md" "$HOME\.copilot\skills\publish-demo\"
