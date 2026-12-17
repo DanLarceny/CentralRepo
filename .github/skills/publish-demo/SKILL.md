@@ -54,6 +54,7 @@ Count the words in rows 3 and 4 yourself before showing them.
 - If you cannot tell what the demo does from the code and README, leave row 4 blank and ask the SE for one sentence.
 - Bad: "The repository currently contains a short README and SDK imports only."
   Good: "Classifies an incoming insurance claim, drafts a summary for the handler and routes it to the right queue, using Foundry for reasoning and Azure AI Search over past claims."
+  
  Under the table, list every line from
 MUST FIX (these block submission: the SE must fix them first) and SE TO CONFIRM (replying yes confirms them).
 End with exactly: **"Reply yes to submit, or reply with changes (e.g. `5 GLC, 7 Fabric`)."**
