@@ -43,7 +43,7 @@ import hubrules as hr  # noqa: E402  (same folder: the exact checks the hub runs
 CONFIG = Path(os.environ.get("SG_SE_HUB_CONFIG", Path.home() / ".sg-se-hub.toml"))
 SUBMISSION_FILE = ".sg-se-hub-submission.toml"
 SKILL_FILES = ["SKILL.md", "publish.py", "hubrules.py"]
-DEFAULT_HUB = "mcaps-microsoft/sg-se-solution-hub"   # only used before the rules file is cached; TO CONFIRM
+DEFAULT_HUB = "DanLarceny/CentralRepo"   # only used before the rules file is cached; TO CONFIRM
 MB = 1024 * 1024
 URL_LIMIT = 8000
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "bin", "obj", "__pycache__", "dist", "build",
