@@ -84,8 +84,8 @@ followed by `&<field id>=<value>` for each field, URL-encoded. Field ids are in 
 <!-- rules:start -->
 ```toml
 [hub]
-repo = "mcaps-microsoft/sg-se-solution-hub"   # TO CONFIRM: final org and name (Jana); for testing use the test hub's owner/name
-org = "mcaps-microsoft"                       # where snapshots of private and laptop code are created
+repo = "DanLarceny/CentralRepo"               # TO CONFIRM: final org and name (Jana); value set to test hub's owner/name
+org = "DanLarceny"                            # where snapshots of private and laptop code are created
 demo_repo_prefix = "sgse"
 maintainers_team = ""                         # e.g. "sg-se-hub-maintainers" once the team exists; made admin on every org demo repo
 catalogue_path = "catalog/demos.json"
@@ -98,8 +98,8 @@ changes_label = "needs-changes"
 [approval]
 # TO CONFIRM: the SE leads' GitHub handles (Alvin, Adarsh, Akash, Vincent) and the SE manager. EMU handles look like alias_microsoft.
 # Until real handles are added, every approval is refused. For a test copy, put the testers' handles here.
-approvers = ["alvin-handle", "adarsh-handle", "akash-handle", "vincent-handle", "se-manager-handle"]
-allow_self_approval = false
+approvers = ["DanLarceny", "khaiprograms", "grumpyLah", "se-manager-handle"]
+allow_self_approval = true   # for testing only
 
 [limits]
 text_max_words = 50          # applies to every field with kind = "long" except Other Links
