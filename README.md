@@ -46,6 +46,65 @@ that passes locally passes in the hub.
 Changes to the page, the workflows or the rules go through a pull request approved by the panel
 (the SE leads), with the SE manager as final authority.
 
+## Local page preview
+
+The redesigned page uses `index.html`, `styles.css` and `app.js`, with no build step
+or runtime dependencies. From the repository folder, run:
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8000/#collection. Opening `index.html` directly with `file://`
+cannot fetch the catalogue.
+
+Search sits above the cards. The left filter rail and right placeholder chat rail
+can be collapsed independently. The chat is a UI preview, not a connected AI service;
+messages stay in page memory. Filters and search are saved in the address, including
+multiple selected values, so a view can be shared.
+
+All filter controls fit in the rail without an internal scrollbar. Dropdown choice
+lists open as floating menus; long lists scroll independently without expanding the
+rail. Active selections and catalogue notices appear above the results. Short
+landscape windows use a wider, multi-column filter panel.
+
+Cards use compact, consistent previews with two-line summaries and limited badges.
+Open **View details** for the complete summary, project metadata, product list,
+business story, ownership information and resource links.
+
+## Catalogue fields used by the page
+
+The approval workflow and [SUBMISSION-RULES.md](SUBMISSION-RULES.md) own the submission
+schema; the page only reads `catalog/demos.json`.
+
+| Fields | Page behaviour |
+|---|---|
+| `name`, `description`, `owner` | Card title, solution summary and primary owner |
+| `pod` | Pod filter and card colour: FSI blue, Central Government red, GLC yellow |
+| `industries` | Industry filter; choices follow the selected pods |
+| `solutionAreas`, `solutionArea` | Area badges and filters; the list takes precedence, with the older single value as a fallback |
+| `productsAndServices`, `products`, `tags` | Product/topic filter and search; `products` is the fallback for older entries |
+| `scenarios` | Business scenario filter and search |
+| `businessUseCase`, `useCase`, `businessImpact` | Business story in project details and search; `useCase` is the older fallback |
+| `backupOwner`, `project`, `assetType` | Ownership and project details; asset type is also filterable |
+| `repositoryUrls`, `repositoryUrl`, `videoUrl`, `deckUrl`, `deploymentUrl` | HTTP(S)-only resource links |
+| `deploymentInstructions`, `prerequisites`, `contributors` | Project details |
+| `otherLinks` | Additional HTTP(S) resource URLs separated by whitespace, or an array of URLs |
+| `submission.approvedOn` | Most recently approved entries appear first in catalogue order |
+| `sample` | Identifies fictional preview entries and placeholder resource links |
+
+Filter options come from catalogue entries. Selections match any value within a
+category, all selected categories together, and all selected resource types. Search
+matches every word across project information. The page accepts the original eight-field
+entries and newer entries together. Missing or unknown pods, solution areas and asset
+types show **Not specified**, with neutral card colours for unknown pods. Incomplete
+objects do not stop the collection; invalid non-object entries are skipped with a
+visible notice and a browser-console warning.
+
+The three original catalogue entries are unchanged. Seven additional entries are
+explicitly marked as fictional samples, with `example.com` placeholder resources.
+Their pod assignments are illustrative; real entries are never classified by inference.
+
 ## Credits
 
 Built in 2026 by the Singapore SE interns Ai Ying How, Brendan Tan, Tron Ng and Khairul Nizam, with Jana Lee, Alvin Tai and Prakash Sawant.

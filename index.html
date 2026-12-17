@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Explore demos, discover solutions, and build your next customer conversation with the SG STU Community.">
-  <title>Demo collection | SG STU Community</title>
+  <meta name="description" content="Explore demos, discover solutions, and build your next customer conversation with the SG SE Solution Hub.">
+  <title>Demo collection | SG SE Solution Hub</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -29,10 +29,10 @@
 
   <header class="site-header">
     <div class="nav-container">
-      <a class="brand" href="./" aria-label="SG STU Community home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>SG STU <strong>Community</strong><small>BUILD. SHARE. INSPIRE.</small></span></a>
+      <a class="brand" href="./" aria-label="SG SE Solution Hub home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>SG SE <strong>Solution Hub</strong><small>BUILD. SHARE. INSPIRE.</small></span></a>
       <nav class="top-nav" aria-label="Main navigation">
         <a class="nav-link active" href="#collection" aria-current="page">Browse demos <span id="nav-count" class="nav-count">...</span></a>
-        <a class="nav-link" href="https://github.com/DanLarceny/CentralRepo#contributing" target="_blank" rel="noopener noreferrer">New here?</a>
+        <a class="nav-link" href="https://github.com/DanLarceny/CentralRepo#submit-something" target="_blank" rel="noopener noreferrer">New here?</a>
         <a class="nav-link github-link" href="https://github.com/DanLarceny/CentralRepo" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
       </nav>
       <a class="button primary nav-submit" href="https://github.com/DanLarceny/CentralRepo/issues/new?template=submit-demo.yml" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">+</span> Share a demo</a>
@@ -47,31 +47,27 @@
         <button id="toggle-filters" class="filters-toggle" type="button" aria-expanded="false" aria-controls="discovery"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg><span id="filter-toggle-label" class="sr-only">Expand filters</span></button>
       </div>
       <aside id="discovery" class="discovery-panel filter-sidebar" aria-labelledby="discovery-title">
-        <p id="catalog-notice" class="catalog-notice" role="status" hidden></p>
         <div class="solution-row"><span class="filter-label">Solution areas</span><div id="area-filters" class="area-filters" role="group" aria-label="Filter by solution area"></div></div>
         <div class="filter-row">
-          <span class="filter-label"><svg class="icon" aria-hidden="true"><use href="#icon-filter"/></svg> Refine by</span>
           <div id="metadata-filters" class="metadata-filters"></div>
-          <span class="filter-help">Choose multiple values in each filter</span>
         </div>
         <div class="resource-row"><span>Ready-to-use resources</span><div id="resource-filters" role="group" aria-label="Filter by available resources"></div></div>
-        <div id="active-filters" class="active-filters" aria-label="Active filters" hidden></div>
       </aside>
     </div>
     <main class="container">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="status-dot"></span> BUILT BY THE SG STU COMMUNITY</div>
+        <div class="eyebrow"><span class="status-dot"></span> BUILT BY THE SINGAPORE SE COMMUNITY</div>
         <h1 id="page-title">Great conversations<br>start with a <span>great demo.</span></h1>
         <p>Your next customer story is already taking shape. Discover solutions, explore real use cases, and make the community's best work your starting point.</p>
         <div class="hero-actions">
-          <a class="button secondary" href="https://github.com/DanLarceny/CentralRepo#contributing" target="_blank" rel="noopener noreferrer"><span>New here? Start here</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+          <a class="button secondary" href="https://github.com/DanLarceny/CentralRepo#submit-something" target="_blank" rel="noopener noreferrer"><span>New here? Start here</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
         <div class="art-tile tile-back"><svg class="icon"><use href="#icon-code"/></svg><i></i><i></i><i></i><span>IDEAS INTO IMPACT</span></div>
-        <div class="art-tile tile-front"><span class="art-spark">&#10023;</span><strong>Show what's possible.</strong><div class="art-line"></div><div class="art-line short"></div><div class="art-tags"><span>Build</span><span>Discover</span></div><div class="art-bottom"><span class="status-dot"></span> SG STU Community <span>&#8599;</span></div></div>
+        <div class="art-tile tile-front"><span class="art-spark">&#10023;</span><strong>Show what's possible.</strong><div class="art-line"></div><div class="art-line short"></div><div class="art-tags"><span>Build</span><span>Discover</span></div><div class="art-bottom"><span class="status-dot"></span> SG SE Solution Hub <span>&#8599;</span></div></div>
         <span class="floating-label label-code"><svg class="icon"><use href="#icon-code"/></svg> Community powered</span>
         <span class="floating-label label-play"><svg class="icon"><use href="#icon-play"/></svg> Customer conversation ready</span>
         <span class="art-star star-one">&#10022;</span>
@@ -86,10 +82,12 @@
 
     <section id="collection" class="catalog" aria-labelledby="catalog-title">
       <div class="section-heading"><div><div class="eyebrow">LESS SEARCHING. MORE SHOWING.</div><h2 id="catalog-title">Find your next showcase<span>.</span></h2></div><span class="collection-note"><span class="status-dot"></span> Shared knowledge. Real possibilities.</span></div>
-      <div id="industry-legend" class="industry-legend" role="group" aria-label="Industry colour guide"><span class="legend-label">Industry colours</span></div>
+      <div id="pod-legend" class="pod-legend" role="group" aria-label="Pod colour guide"><span class="legend-label">Pod colours</span></div>
       <div class="collection-layout">
         <div class="collection-results">
+          <p id="catalog-notice" class="catalog-notice" role="status" hidden></p>
           <div class="search-wrapper"><label class="sr-only" for="search">Search the collection</label><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><input id="search" type="search" placeholder="Search demos, products, scenarios..." autocomplete="off"></div>
+          <div id="active-filters" class="active-filters" aria-label="Active filters" hidden></div>
           <div class="results-bar">
             <p id="result-count" role="status" aria-live="polite">Loading the collection...</p>
             <div class="result-actions"><button id="clear-filters" class="text-button" type="button" hidden>Clear all filters</button><label class="sr-only" for="sort">Sort demos</label><select id="sort"><option value="catalog">Catalog order</option><option value="name">Name: A to Z</option><option value="owner">Owner: A to Z</option></select><div class="view-switch" role="group" aria-label="Display mode"><button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg></button><button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg></button></div></div>
@@ -102,7 +100,7 @@
       </div>
     </section>
 
-    <footer class="footer"><span><strong>SG STU Community</strong> <span aria-hidden="true">&middot;</span> Built on shared knowledge.</span><span>Stay curious. Keep building.</span></footer>
+    <footer class="footer"><span><strong>SG SE Solution Hub</strong> <span aria-hidden="true">&middot;</span> Built on shared knowledge.</span><span>Stay curious. Keep building.</span></footer>
   </main>
     <div class="chat-rail">
       <div class="rail-header">

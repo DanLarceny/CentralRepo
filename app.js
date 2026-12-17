@@ -22,26 +22,30 @@ const chatScroll = document.getElementById("chat-scroll");
 const chatSuggestions = document.getElementById("chat-suggestions");
 const missingValue = "Not specified";
 const solutionAreas = ["Data and AI", "Apps and AI", "Security", "Modern Work", "Azure", "Developer", "Other"];
+const assetTypes = ["Demo", "Solution accelerator", "Deck", "Video", "Document"];
 const filters = [
-  { key: "industry", label: "Industry", values: demo => [demo.industry] },
-  { key: "products", label: "Products & topics", values: demo => demo.products },
-  { key: "scenarios", label: "Business scenario", values: demo => demo.scenarios },
-  { key: "owner", label: "Project owner", values: demo => [demo.owner] }
+  { key: "pod", label: "Pod", values: demo => [demo.pod] },
+  { key: "industries", label: "Industry", values: demo => demo.industries },
+  { key: "products", label: "Products", values: demo => demo.products },
+  { key: "assetType", label: "Asset type", values: demo => [demo.assetType] },
+  { key: "scenarios", label: "Scenarios", values: demo => demo.scenarios },
+  { key: "owner", label: "Owner", values: demo => [demo.owner] }
 ];
 const resources = [
   { key: "repository", label: "Repository", icon: "code", available: demo => demo.repositoryUrls.length > 0 },
-  { key: "video", label: "Demo video", icon: "play", available: demo => Boolean(demo.videoUrl) },
-  { key: "deck", label: "Presentation deck", icon: "deck", available: demo => Boolean(demo.deckUrl) },
-  { key: "deployment", label: "Deployment guide", icon: "book", available: demo => Boolean(demo.deploymentInstructions || demo.deploymentUrl) }
+  { key: "video", label: "Video", icon: "play", available: demo => Boolean(demo.videoUrl) },
+  { key: "deck", label: "Deck", icon: "deck", available: demo => Boolean(demo.deckUrl) },
+  { key: "deployment", label: "Deploy guide", icon: "book", available: demo => Boolean(demo.deploymentInstructions || demo.deploymentUrl) },
+  { key: "other", label: "Other links", icon: "book", available: demo => demo.otherLinks.length > 0 }
 ];
-const industryThemes = new Map([
+const podThemes = new Map([
   ["FSI", { tint: "#14344b", accent: "#8ed3ff" }],
   ["Central Government", { tint: "#432a23", accent: "#ffaf98" }],
-  ["Public Sector", { tint: "#293d1c", accent: "#b5df7a" }],
   ["GLC", { tint: "#42391c", accent: "#ffda75" }]
 ]);
 const neutralTheme = { tint: "#29313a", accent: "#c2cbd5" };
 const selections = Object.fromEntries(["areas", ...filters.map(filter => filter.key), "resources"].map(key => [key, new Set()]));
+const filterParams = { areas: "area", pod: "pod", industries: "industry", products: "product", assetType: "type", scenarios: "scenario", owner: "owner", resources: "resource" };
 let allDemos = [];
 let catalogState = "loading";
 let detailsTrigger = null;
@@ -77,43 +81,49 @@ function text(value) {
 
 function canonicalArea(area) {
   const normalized = area.replaceAll("&", "and").replace(/\s+/g, " ").trim();
-  return solutionAreas.find(value => value.toLowerCase() === normalized.toLowerCase()) || normalized;
+  return solutionAreas.find(value => value.toLowerCase() === normalized.toLowerCase()) || missingValue;
 }
 
-function canonicalIndustry(value) {
+function canonicalPod(value) {
   const normalized = text(value).replace(/\s+/g, " ").toLowerCase();
   if (!normalized || normalized === missingValue.toLowerCase()) return missingValue;
   if (normalized === "financial services") return "FSI";
-  const industry = [...industryThemes.keys()].find(name => name.toLowerCase() === normalized);
-  if (!industry) throw new Error(`Unsupported industry "${text(value)}". Choose FSI, Central Government, Public Sector, or GLC.`);
-  return industry;
+  return [...podThemes.keys()].find(name => name.toLowerCase() === normalized) || missingValue;
 }
 
 function normalizeDemo(demo, index) {
-  if (!demo || ["name", "description", "owner"].some(key => !text(demo[key]))) {
-    throw new Error(`Catalog entry ${index + 1} needs a name, description, and owner.`);
+  if (!demo || typeof demo !== "object" || Array.isArray(demo)) {
+    console.warn(`Skipping catalog entry ${index + 1}: expected a demo object.`);
+    return null;
   }
-  const areas = strings(demo.solutionAreas ?? demo.solutionArea).map(canonicalArea);
-  if (!areas.length) throw new Error(`Catalog entry ${index + 1} needs at least one solution area.`);
+  const submittedAreas = strings(demo.solutionAreas);
+  const areas = [...new Set((submittedAreas.length ? submittedAreas : strings(demo.solutionArea)).map(canonicalArea))];
+  const products = strings(demo.productsAndServices);
   const tags = strings(demo.tags);
   return {
     sample: demo.sample === true,
-    name: text(demo.name),
-    description: text(demo.description),
-    owner: text(demo.owner),
-    solutionAreas: [...new Set(areas)],
-    industry: canonicalIndustry(demo.industry),
-    products: strings([...strings(demo.productsAndServices), ...tags]),
+    name: text(demo.name) || missingValue,
+    description: text(demo.description) || missingValue,
+    owner: text(demo.owner) || missingValue,
+    backupOwner: text(demo.backupOwner) || missingValue,
+    project: text(demo.project) || missingValue,
+    assetType: assetTypes.find(value => value.toLowerCase() === text(demo.assetType).toLowerCase()) || missingValue,
+    solutionAreas: areas.length ? areas : [missingValue],
+    pod: canonicalPod(demo.pod),
+    industries: strings(demo.industries),
+    products: strings([...(products.length ? products : strings(demo.products)), ...tags]),
     scenarios: strings(demo.scenarios),
     repositoryUrls: [...new Set(strings([...strings(demo.repositoryUrls), ...strings(demo.repositoryUrl)]).map(safeURL).filter(Boolean))],
     videoUrl: safeURL(demo.videoUrl),
     deckUrl: safeURL(demo.deckUrl),
     deploymentUrl: safeURL(demo.deploymentUrl),
+    otherLinks: [...new Set(strings(demo.otherLinks).flatMap(value => value.split(/\s+/)).map(safeURL).filter(Boolean))],
     deploymentInstructions: text(demo.deploymentInstructions),
     prerequisites: strings(demo.prerequisites),
     contributors: strings(demo.contributors),
-    businessUseCase: text(demo.businessUseCase),
-    businessImpact: text(demo.businessImpact)
+    businessUseCase: text(demo.businessUseCase) || text(demo.useCase),
+    businessImpact: text(demo.businessImpact),
+    approvedOn: text(demo.submission?.approvedOn)
   };
 }
 
@@ -146,7 +156,7 @@ function populateFilters() {
   });
   allButton.dataset.allAreas = "";
   areaContainer.appendChild(allButton);
-  const areas = [...new Set([...solutionAreas, ...allDemos.flatMap(demo => demo.solutionAreas)])];
+  const areas = [...new Set(allDemos.flatMap(demo => demo.solutionAreas))].sort((a, b) => a.localeCompare(b));
   areas.forEach(area => {
     const count = allDemos.filter(demo => demo.solutionAreas.includes(area)).length;
     const button = createFilterButton(area, count, "area-chip", () => toggleSelection("areas", area));
@@ -164,9 +174,7 @@ function populateFilters() {
     summary.textContent = filter.label;
     const options = document.createElement("div");
     options.className = "filter-options";
-    const values = filter.key === "industry"
-      ? [...industryThemes.keys(), ...(allDemos.some(demo => demo.industry === missingValue) ? [missingValue] : [])]
-      : [...new Set(allDemos.flatMap(demo => filterValues(filter, demo)))].sort((a, b) => a.localeCompare(b));
+    const values = [...new Set(allDemos.flatMap(demo => filterValues(filter, demo)))].sort((a, b) => a.localeCompare(b));
     if (!values.length) {
       const message = document.createElement("p");
       message.textContent = catalogState === "loading" ? "Loading filter options..." : catalogState === "error" ? "Load the catalog to see filter options." : "No metadata in the catalog yet.";
@@ -185,10 +193,10 @@ function populateFilters() {
       count.className = "option-count";
       count.textContent = allDemos.filter(demo => filterValues(filter, demo).includes(value)).length;
       count.setAttribute("aria-hidden", "true");
-      if (filter.key === "industry") {
-        const theme = industryThemes.get(value) || neutralTheme;
-        name.className = "industry-key";
-        name.style.setProperty("--industry-colour", theme.accent);
+      if (filter.key === "pod") {
+        const theme = podThemes.get(value) || neutralTheme;
+        name.className = "pod-key";
+        name.style.setProperty("--pod-colour", theme.accent);
         checkbox.disabled = catalogState !== "ready" || count.textContent === "0";
       }
       label.append(checkbox, name, count);
@@ -196,7 +204,10 @@ function populateFilters() {
     });
     dropdown.append(summary, options);
     dropdown.addEventListener("toggle", () => {
-      if (dropdown.open) closeDropdowns(dropdown);
+      if (dropdown.open) {
+        closeDropdowns(dropdown);
+        positionFilterOptions(dropdown);
+      }
     });
     metadataContainer.appendChild(dropdown);
   });
@@ -216,6 +227,26 @@ function closeDropdowns(except) {
   metadataContainer.querySelectorAll("details[open]").forEach(dropdown => {
     if (dropdown !== except) dropdown.open = false;
   });
+}
+
+function positionFilterOptions(dropdown) {
+  const options = dropdown.querySelector(".filter-options");
+  const anchor = dropdown.querySelector("summary").getBoundingClientRect();
+  const rail = discoveryPanel.getBoundingClientRect();
+  const width = Math.min(260, rail.width - 20, window.innerWidth - 20);
+  const headerBottom = document.querySelector(".site-header").getBoundingClientRect().bottom;
+  const below = window.innerHeight - anchor.bottom - 14;
+  const above = anchor.top - headerBottom - 14;
+  options.style.width = `${width}px`;
+  const opensAbove = below < Math.min(240, options.scrollHeight) && above > below;
+  options.style.maxHeight = `${Math.max(0, Math.min(240, opensAbove ? above : below))}px`;
+  options.style.left = `${Math.max(10, Math.min(anchor.left, rail.right - width - 10, window.innerWidth - width - 10))}px`;
+  options.style.top = `${opensAbove ? anchor.top - options.getBoundingClientRect().height - 6 : anchor.bottom + 6}px`;
+}
+
+function positionOpenFilter() {
+  const dropdown = metadataContainer.querySelector("details[open]");
+  if (dropdown && !discoveryPanel.hidden) positionFilterOptions(dropdown);
 }
 
 function updateFilterControls() {
@@ -266,6 +297,7 @@ function updateFilterControls() {
   filterTotal.textContent = active.length;
   filterTotal.title = `${active.length} active filters`;
   filterTotal.hidden = active.length === 0;
+  positionOpenFilter();
 }
 
 function showMessage(title, description, buttonLabel, onClick) {
@@ -297,23 +329,21 @@ function renderDemos(demos) {
     const card = document.createElement("article");
     card.className = "demo-card";
     card.style.setProperty("--card-delay", `${Math.min(index, 5) * 45}ms`);
-    const theme = industryThemes.get(demo.industry) || neutralTheme;
+    const theme = podThemes.get(demo.pod) || neutralTheme;
     card.style.setProperty("--tint", theme.tint);
     card.style.setProperty("--accent", theme.accent);
     const initials = demo.owner.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
     const availableResources = resources.filter(resource => resource.key !== "repository" && resource.available(demo));
     card.innerHTML = `
-      <div class="card-banner" aria-hidden="true"><span class="banner-label">${demo.sample ? "Illustrative sample" : "SG STU Community"}</span>${icon("layers", "icon demo-glyph")}</div>
+      <div class="card-banner" aria-hidden="true"><span class="banner-label">${demo.sample ? "Sample &middot; Placeholder links" : "SG SE Solution Hub"}</span>${icon("layers", "icon demo-glyph")}</div>
       <div class="card-body">
-        <div class="area-badges">${demo.solutionAreas.map(area => `<span class="solution-area">${escapeHTML(area)}</span>`).join("")}</div>
+        <div class="area-badges" title="${escapeHTML(demo.solutionAreas.join(", "))}"><span class="solution-area">${escapeHTML(demo.solutionAreas[0])}</span>${demo.solutionAreas.length > 1 ? `<span class="solution-area preview-more">+${demo.solutionAreas.length - 1}</span>` : ""}</div>
         <h3>${escapeHTML(demo.name)}</h3>
-        <div class="industry-label${demo.industry === missingValue ? " unspecified" : ""}">${escapeHTML(demo.industry === missingValue ? "Industry not specified" : demo.industry)}</div>
+        <div class="pod-label${demo.pod === missingValue ? " unspecified" : ""}">${escapeHTML(demo.pod === missingValue ? "Pod not specified" : demo.pod)}</div>
         <p class="description">${escapeHTML(demo.description)}</p>
-        ${demo.sample ? '<p class="sample-card-note">Sample project. Resource links are placeholders.</p>' : ""}
-        ${demo.scenarios.length ? `<div class="card-scenarios">${escapeHTML(demo.scenarios.join(" / "))}</div>` : ""}
-        <div class="tags">${demo.products.map(product => `<span class="tag">${escapeHTML(product)}</span>`).join("")}</div>
-        ${availableResources.length ? `<div class="card-resources">${availableResources.map(resource => `<span>${icon(resource.icon)}${resource.label}</span>`).join("")}</div>` : ""}
-        <div class="card-owner"><span class="avatar" aria-hidden="true">${escapeHTML(initials)}</span><span><span class="owner-label">Project owner</span> ${escapeHTML(demo.owner)}</span></div>
+        <div class="tags">${demo.products.length ? `<span class="tag" title="${escapeHTML(demo.products[0])}">${escapeHTML(demo.products[0])}</span>` : ""}${demo.products.length > 1 ? `<span class="tag preview-more">+${demo.products.length - 1} more</span>` : ""}</div>
+        <div class="card-resources">${availableResources.map(resource => `<span role="img" aria-label="${escapeHTML(resource.label)}" title="${escapeHTML(resource.label)}">${icon(resource.icon)}</span>`).join("")}</div>
+        <div class="card-owner"><span class="avatar" aria-hidden="true">${escapeHTML(initials)}</span><span class="owner-details"><span><span class="owner-label">Owner</span><span class="owner-name" title="${escapeHTML(demo.owner)}">${escapeHTML(demo.owner)}</span></span><span><span class="owner-label">Backup</span><span class="owner-name" title="${escapeHTML(demo.backupOwner)}">${escapeHTML(demo.backupOwner)}</span></span></span></div>
       </div>
       <div class="actions">${demo.repositoryUrls.length ? externalLink(demo.repositoryUrls[0], "Repository", `View repository for ${demo.name}`) : ""}<button class="details-button" type="button" aria-label="${escapeHTML(`View details for ${demo.name}`)}" aria-haspopup="dialog">View details <span aria-hidden="true">&#8594;</span></button></div>`;
     card.querySelector(".details-button").addEventListener("click", event => openProject(demo, event.currentTarget));
@@ -322,14 +352,54 @@ function renderDemos(demos) {
   demoContainer.appendChild(fragment);
 }
 
+function updateIndustryOptions() {
+  const demos = allDemos.filter(demo => !selections.pod.size || selections.pod.has(demo.pod));
+  const industryFilter = filters.find(filter => filter.key === "industries");
+  const available = new Set(demos.flatMap(demo => filterValues(industryFilter, demo)));
+  selections.industries.forEach(value => { if (!available.has(value)) selections.industries.delete(value); });
+  metadataContainer.querySelectorAll('input[data-filter="industries"]').forEach(input => {
+    input.closest("label").hidden = !available.has(input.value);
+    input.closest("label").querySelector(".option-count").textContent = demos.filter(demo => filterValues(industryFilter, demo).includes(input.value)).length;
+  });
+}
+
+function restoreFiltersFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  searchInput.value = params.get("q") || "";
+  Object.entries(filterParams).forEach(([key, param]) => {
+    selections[key].clear();
+    params.getAll(param).forEach(value => selections[key].add(value));
+  });
+}
+
+function saveFiltersToURL() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("q");
+  if (searchInput.value.trim()) url.searchParams.set("q", searchInput.value.trim());
+  Object.entries(filterParams).forEach(([key, param]) => {
+    url.searchParams.delete(param);
+    selections[key].forEach(value => url.searchParams.append(param, value));
+  });
+  history.replaceState(null, "", url);
+}
+
 function filterDemos() {
+  if (catalogState === "ready") {
+    Object.entries(selections).forEach(([key, values]) => {
+      const available = new Set(key === "areas" ? allDemos.flatMap(demo => demo.solutionAreas)
+        : key === "resources" ? resources.map(resource => resource.key)
+        : allDemos.flatMap(demo => filterValues(filters.find(filter => filter.key === key), demo)));
+      values.forEach(value => { if (!available.has(value)) values.delete(value); });
+    });
+    updateIndustryOptions();
+  }
   updateFilterControls();
   if (catalogState !== "ready") return;
   const query = searchInput.value.trim().toLowerCase();
   const filtered = allDemos.filter(demo => {
-    const searchText = [demo.name, demo.description, demo.owner, demo.industry, demo.businessUseCase, demo.businessImpact,
-      ...demo.solutionAreas, ...demo.products, ...demo.scenarios, ...demo.contributors].join(" ").toLowerCase();
-    return (!query || searchText.includes(query))
+    const searchText = [demo.name, demo.description, demo.owner, demo.backupOwner, demo.project, demo.assetType, demo.pod, demo.businessUseCase, demo.businessImpact,
+      ...demo.industries, ...demo.solutionAreas, ...demo.products, ...demo.scenarios, ...demo.contributors].join(" ").toLowerCase();
+    return (!query || query.split(/\s+/).every(word => searchText.includes(word)))
       && (!selections.areas.size || demo.solutionAreas.some(area => selections.areas.has(area)))
       && filters.every(filter => !selections[filter.key].size || filterValues(filter, demo).some(value => selections[filter.key].has(value)))
       && resources.every(resource => !selections.resources.has(resource.key) || resource.available(demo));
@@ -337,6 +407,7 @@ function filterDemos() {
   if (sortSelect.value === "name") filtered.sort((a, b) => a.name.localeCompare(b.name));
   if (sortSelect.value === "owner") filtered.sort((a, b) => a.owner.localeCompare(b.owner) || a.name.localeCompare(b.name));
   renderDemos(filtered);
+  saveFiltersToURL();
 }
 
 function resetFilters() {
@@ -349,6 +420,7 @@ function resetFilters() {
 }
 
 function setFiltersOpen(open) {
+  if (!open) closeDropdowns();
   if (open && window.innerWidth <= 900) setChatOpen(false);
   discoveryPanel.hidden = !open;
   discoveryPanel.closest(".page-shell").classList.toggle("filters-collapsed", !open);
@@ -378,15 +450,16 @@ function appendChatMessage(role, message) {
 }
 
 function detailValue(values) {
-  return values.length ? escapeHTML(values.join(", ")) : `<span class="missing-value">Not provided</span>`;
+  return values.length ? escapeHTML(values.join(", ")) : `<span class="missing-value">${missingValue}</span>`;
 }
 
 function openProject(demo, trigger) {
   detailsTrigger = trigger;
   const information = [
-    ["Industry", [demo.industry]], ["Solution areas", demo.solutionAreas],
+    ["Project", [demo.project]], ["Asset type", [demo.assetType]],
+    ["Pod", [demo.pod]], ["Industries", demo.industries], ["Solution areas", demo.solutionAreas],
     ["Products, services & topics", demo.products], ["Business scenarios", demo.scenarios],
-    ["Primary project owner", [demo.owner]], ["Contributors", demo.contributors]
+    ["Primary project owner", [demo.owner]], ["Backup owner", [demo.backupOwner]], ["Contributors", demo.contributors]
   ];
   const sections = [
     ["Business use case", demo.businessUseCase],
@@ -398,14 +471,15 @@ function openProject(demo, trigger) {
     ...demo.repositoryUrls.map((url, index) => externalLink(url, `Repository${demo.repositoryUrls.length > 1 ? ` ${index + 1}` : ""}`)),
     ...(demo.videoUrl ? [externalLink(demo.videoUrl, "Watch demo video")] : []),
     ...(demo.deckUrl ? [externalLink(demo.deckUrl, "Presentation deck")] : []),
-    ...(demo.deploymentUrl ? [externalLink(demo.deploymentUrl, "Deployment guide")] : [])
+    ...(demo.deploymentUrl ? [externalLink(demo.deploymentUrl, "Deployment guide")] : []),
+    ...demo.otherLinks.map((url, index) => externalLink(url, `Supporting resource ${index + 1}`))
   ];
   document.getElementById("project-content").innerHTML = `
-    <div class="eyebrow">SG STU COMMUNITY / PROJECT OVERVIEW</div>
+    <div class="eyebrow">SG SE SOLUTION HUB / PROJECT OVERVIEW</div>
     <h2 id="project-title">${escapeHTML(demo.name)}</h2>
     <p class="project-summary">${escapeHTML(demo.description)}</p>
     <dl class="detail-grid">${information.map(([label, values]) => `<div><dt>${label}</dt><dd>${detailValue(values)}</dd></div>`).join("")}</dl>
-    ${sections.map(([title, value]) => `<section class="detail-section"><h3>${title}</h3><p>${value ? escapeHTML(value) : '<span class="missing-value">Not provided</span>'}</p></section>`).join("")}
+    ${sections.map(([title, value]) => `<section class="detail-section"><h3>${title}</h3><p>${value ? escapeHTML(value) : `<span class="missing-value">${missingValue}</span>`}</p></section>`).join("")}
     <section class="detail-section"><h3>Project resources</h3>${resourceLinks.length ? `<div class="detail-resources">${resourceLinks.join("")}</div>` : '<p class="missing-value">No resource links provided.</p>'}</section>
     <p class="dialog-note">${demo.sample ? "This is an illustrative sample for previewing the collection. Project details are fictional and resource links are placeholders, not working demos." : "Information is community-maintained. Confirm ownership, prerequisites, and deployment requirements with the project owner before using this demo."}</p>`;
   projectDialog.showModal();
@@ -424,22 +498,26 @@ async function loadDemos() {
     if (!response.ok) throw new Error(`Unable to load demo catalog (HTTP ${response.status}).`);
     const catalog = await response.json();
     if (!Array.isArray(catalog)) throw new Error("Demo catalog must be an array.");
-    allDemos = catalog.map(normalizeDemo);
+    allDemos = catalog.map(normalizeDemo).filter(Boolean).sort((a, b) => b.approvedOn.localeCompare(a.approvedOn));
     catalogState = "ready";
-    catalogNotice.hidden = true;
-    industryThemes.forEach((theme, industry) => {
+    const skipped = catalog.length - allDemos.length;
+    catalogNotice.hidden = skipped === 0;
+    catalogNotice.textContent = skipped ? `${skipped} invalid catalog ${skipped === 1 ? "entry was" : "entries were"} skipped. The remaining demos are available.` : "";
+    const legend = document.getElementById("pod-legend");
+    legend.querySelectorAll(".pod-key").forEach(key => key.remove());
+    podThemes.forEach((theme, pod) => {
       const key = document.createElement("span");
-      key.className = "industry-key";
-      key.textContent = industry;
-      key.style.setProperty("--industry-colour", theme.accent);
-      document.getElementById("industry-legend").appendChild(key);
+      key.className = "pod-key";
+      key.textContent = pod;
+      key.style.setProperty("--pod-colour", theme.accent);
+      legend.appendChild(key);
     });
     populateFilters();
     const totals = {
       "demo-total": allDemos.length, "nav-count": allDemos.length,
-      "area-total": new Set(allDemos.flatMap(demo => demo.solutionAreas)).size,
+      "area-total": new Set(allDemos.flatMap(demo => demo.solutionAreas).filter(area => area !== missingValue)).size,
       "tech-total": new Set(allDemos.flatMap(demo => demo.products)).size,
-      "owner-total": new Set(allDemos.map(demo => demo.owner)).size
+      "owner-total": new Set(allDemos.map(demo => demo.owner).filter(owner => owner !== missingValue)).size
     };
     Object.entries(totals).forEach(([id, count]) => { document.getElementById(id).textContent = count; });
     const sampleCount = allDemos.filter(demo => demo.sample).length;
@@ -525,11 +603,18 @@ document.querySelectorAll("[data-view]").forEach(button => {
     document.querySelectorAll("[data-view]").forEach(control => control.setAttribute("aria-pressed", control === button));
   });
 });
+window.addEventListener("popstate", () => {
+  restoreFiltersFromURL();
+  filterDemos();
+});
+window.addEventListener("resize", positionOpenFilter);
+restoreFiltersFromURL();
 populateFilters();
 updateFilterControls();
 const siteHeader = document.querySelector(".site-header");
 new ResizeObserver(() => {
   document.documentElement.style.setProperty("--header-height", `${siteHeader.getBoundingClientRect().height}px`);
+  positionOpenFilter();
 }).observe(siteHeader);
 setFiltersOpen(window.innerWidth > 900 || window.location.hash === "#discovery");
 setChatOpen(window.innerWidth > 1280);
