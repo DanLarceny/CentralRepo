@@ -389,5 +389,61 @@
       "approvedBy": "khaiprograms",
       "approvedOn": "2026-12-18"
     }
+  },
+  {
+    "id": "fabric-capacity-metrics-monitoring",
+    "name": "Fabric Capacity Metrics & Monitoring",
+    "description": "An interactive, browser-based Microsoft Fabric presentation follows a fictional pipeline failure through job events, Activator response, KQL investigation, operator-led definition recovery and validation. Seven animated scenes, speaker notes, a runbook and searchable Q&A explain the flow, with Capacity Metrics providing resource context.",
+    "solutionArea": "Data and AI",
+    "repositoryUrl": "https://github.com/grumpyLah/sgse-fsi-fabric-capacity-metrics-monitoring",
+    "videoUrl": "",
+    "tags": [
+      "Fabric",
+      "Cross-industry",
+      "FSI",
+      "Fabric Operations & Recovery",
+      "Pipeline incident investigation",
+      "Pipeline definition recovery",
+      "Capacity monitoring"
+    ],
+    "owner": "t-aiyinghow_microsoft",
+    "solutionAreas": [
+      "Data and AI"
+    ],
+    "productsAndServices": [
+      "Fabric"
+    ],
+    "scenarios": [
+      "Pipeline incident investigation",
+      "Pipeline definition recovery",
+      "Capacity monitoring"
+    ],
+    "businessUseCase": "Operations teams need a shared way to discuss pipeline incidents and recovery responsibilities. This illustrated walkthrough helps teams distinguish automated responses from operator-led recovery, agree investigation and approval steps, and define technical and business checks before closing an incident.",
+    "businessImpact": "",
+    "repositoryUrls": [
+      "https://github.com/grumpyLah/sgse-fsi-fabric-capacity-metrics-monitoring"
+    ],
+    "deckUrl": "",
+    "deploymentUrl": "https://github.com/grumpyLah/sgse-fsi-fabric-capacity-metrics-monitoring#start-presenting",
+    "deploymentInstructions": "Open the hosted presentation in Edge or Chrome. For offline use, download and extract the source ZIP, preserve its folder structure and open index.html. For static hosting, serve the presentation, assets and handouts together; GitHub Pages can publish the main branch root without build tooling.",
+    "prerequisites": [
+      "Current Edge or Chrome browser",
+      "JavaScript enabled",
+      "No installation, sign-in or Fabric capacity required"
+    ],
+    "contributors": [],
+    "pod": "FSI",
+    "industries": [
+      "Cross-industry"
+    ],
+    "project": "Fabric Operations & Recovery",
+    "assetType": "Demo",
+    "backupOwner": "t-knizam_microsoft",
+    "otherLinks": "Hosted presentation (availability unverified): https://grumpylahhtoo.github.io/fabric-capacity-metrics-monitoring/",
+    "submission": {
+      "issue": 11,
+      "approvedBy": "khaiprograms",
+      "approvedOn": "2026-12-18"
+    }
   }
 ]
