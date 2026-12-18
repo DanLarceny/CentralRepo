@@ -48,27 +48,38 @@ Changes to the page, the workflows or the rules go through a pull request approv
 
 ## Local page preview
 
-The redesigned page uses `index.html`, `styles.css` and `app.js`, with no build step
+The redesigned page uses `index.html`, `styles.css`, `theme.js` and `app.js`, with no build step
 or runtime dependencies. From the repository folder, run:
 
 ```powershell
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000/#collection. Opening `index.html` directly with `file://`
+Open http://127.0.0.1:8000/. Opening `index.html` directly with `file://`
 cannot fetch the catalogue.
 
-Search sits above the cards. The left filter rail and right placeholder chat rail
-can be collapsed independently. The chat is a UI preview, not a connected AI service;
-messages stay in page memory. Filters and search are saved in the address, including
-multiple selected values, so a view can be shared.
+The page keeps its Singapore skyline banner, collapsible left filter rail,
+right demo-assistant preview and illustrated demo cards, with blue/purple accents
+throughout both themes and a soft grey banner in light mode.
+The assistant is a UI preview, not a connected AI service; messages stay in page
+memory. Filters and search are saved in the address, including multiple selected
+values, so a view can be shared.
 
-All filter controls fit in the rail without an internal scrollbar. Dropdown choice
-lists open as floating menus; long lists scroll independently without expanding the
-rail. Active selections and catalogue notices appear above the results. Short
-landscape windows use a wider, multi-column filter panel.
+The sun/moon button in the navigation switches between light and dark mode. Light
+mode is the default; the choice is saved in this browser when local storage is
+available, and restored before the page is painted.
+Cards keep the same illustrated header, hover animation and content layout in both
+themes; switching modes changes their palette, not their features.
 
-Cards use compact, consistent previews with two-line summaries and limited badges.
+Dropdown choices open as floating menus; long lists scroll independently without
+expanding the filter rail. Active selections and catalogue notices appear above the
+results. The rails and card grid adapt to narrower screens.
+
+The banner uses an inline SVG Marina Bay Sands-inspired skyline with subtle
+animated lights and bay reflections. The pause button stops the motion;
+reduced-motion preferences show a still illustration. Light mode keeps a white
+page, near-white banner and side panels, and light pod-coloured card headers.
+Cards show compact summaries, an owner and backup owner, pod and resource indicators.
 Open **View details** for the complete summary, project metadata, product list,
 business story, ownership information and resource links.
 
