@@ -34,8 +34,9 @@ The skill does the same thing, plus a scripted secrets scan and the one-off copy
 | Business Scenarios | no | yes | agent: short scenario tags, e.g. claims triage, knowledge search |
 | Solution Area | no | no | not on the form: worked out from the products |
 | Business Use Case, Business Impact | no | no | optional, **50 words or fewer** each. The agent drafts the use case; it never writes the impact for you |
-| Presentation Deck, Deployment Guide URL, Deployment Instructions, Prerequisites | no | no | agent from the README where it finds them; Deployment Instructions **50 words or fewer** |
-| Asset Type, Tags, Demo Video, Other Links, Contributors, Demo Owner | no | no | optional; Demo Owner defaults to whoever submits |
+| Presentation Deck, Demo Video | no | no | agent: a link to the file it stored with the demo (see "Decks and videos"), or a SharePoint/Stream link |
+| Deployment Guide URL, Deployment Instructions, Prerequisites | no | no | agent from the README where it finds them; Deployment Instructions **50 words or fewer** |
+| Asset Type, Tags, Other Links, Contributors, Demo Owner | no | no | optional; Demo Owner defaults to whoever submits |
 | Ownership Confirmation | yes | - | SE ticks the box on the form: the owner, backup owner and contributors are correct |
 
 ## Writing rules
@@ -53,13 +54,34 @@ The skill does the same thing, plus a scripted secrets scan and the one-off copy
 | Your code is... | What happens |
 |---|---|
 | in an org repository in the hub's org | linked as it is; the backup owner (and maintainers team, once it exists) become admins |
-| in a **public** repository on your own account | linked as it is; you are responsible for keeping it there |
+| in a **public** repository on your own account | linked as it is; you are responsible for keeping it there. **With a deck or video:** a snapshot to an org repository instead (see below), so the files stay if you leave |
+| nowhere: it is just a deck or a video | a new internal org repository holding the files and a short generated README |
 | in a **private** personal repository, or only on your laptop | a one-off **snapshot** of the current files is pushed to a new internal org repository named `<prefix>-<pod>-<name>`. Your own repository is not changed, so customer collaborators keep their access. Run the agent again at your next good checkpoint to push a newer snapshot. |
 
 The snapshot is a single commit of the current files, with no history, so old commits that once held a key are not copied.
 
-**Videos and decks:** keep each file under 100 MB if it goes in the repository (trim it, it does not need to be high resolution), or paste a link.
-A link to your own OneDrive or SharePoint works but breaks if you leave, so prefer a team site link when one exists.
+## Decks and videos
+
+The hub keeps **stable copies** of a demo's main deck and demo video with the demo itself, so they stay available if
+the owner moves on. Give the agent the files (it also finds decks and videos already in the folder); it stores them if
+they fit these limits, and fills in the Presentation Deck and Demo Video links for you:
+
+| | Limit |
+|---|---|
+| Each deck (.pptx, .pdf) | 20 MB |
+| Each video (.mp4, .mov) | 50 MB, roughly 3 to 5 minutes of 720p screen recording |
+| Stored per demo | 3 files, 100 MB in total |
+
+- Anything bigger: trim it (it does not need to be high resolution) or paste a SharePoint or Stream link instead.
+  A link to your **own** OneDrive breaks when you leave, so use a team site.
+- Files you give the agent are stored in `hub-files/` as `deck.pptx`, `video.mp4` and so on, so the links keep
+  working when they are replaced. `hub-files/README.md` lists them with the date they were stored.
+- The agent reads the text of .pptx slides and speaker notes and flags secrets and outside email addresses; you confirm
+  there are no customer names, logos or data. It cannot read videos or PDFs, so you check those yourself.
+- **Keep them current.** When the demo changes in a major way (a new flow, new products or a new architecture),
+  run `/publish-demo` again to update it. On the 1st of each month the hub opens a reminder for any demo whose stored
+  files are more than 6 months old; reply **still current**, or update them (the agent replies **updated** for you).
+  If nobody replies within a month, the approval panel is asked to step in.
 
 ## Projects: several SEs, one solution
 
@@ -94,6 +116,7 @@ submission_label = "demo-submission"
 approved_label = "approved"
 ready_label = "ready-for-review"
 changes_label = "needs-changes"
+stale_label = "stale-files"                   # monthly reminder about old decks and videos (stale-files.yml)
 
 [approval]
 # TO CONFIRM: the SE leads' GitHub handles (Alvin, Adarsh, Akash, Vincent) and the SE manager. EMU handles look like alias_microsoft.
@@ -104,7 +127,12 @@ allow_self_approval = true   # for testing only
 [limits]
 text_max_words = 50          # applies to every field with kind = "long" except Other Links
 max_products = 5
-video_max_mb = 100
+file_max_mb = 100            # any single file; GitHub refuses bigger ones, so they are left out of snapshots
+deck_max_mb = 20             # each deck or PDF stored with a demo
+video_max_mb = 50            # each video stored with a demo
+max_media_files = 3          # decks and videos stored per demo
+media_total_mb = 100         # all stored decks and videos together
+stale_after_months = 6       # the monthly check reminds the owner when stored files are older than this
 
 [tagging]
 cross_industry = "Cross-industry"
