@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Explore demos, discover solutions, and build your next customer conversation with the SG SE Solution Hub.">
   <title>Demo collection | SG SE Solution Hub</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -12,14 +13,17 @@
   <a class="skip-link" href="#collection">Skip to demos</a>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
-    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
-    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 17l9 5 9-5"/></symbol>
-    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
     <symbol id="icon-filter" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
     <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
     <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9l-6 3V5a2 2 0 0 1 2-2Z"/><path d="M7 8h10M7 12h7"/></symbol>
     <symbol id="icon-send" viewBox="0 0 24 24"><path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
     <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/></symbol>
     <symbol id="icon-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol>
     <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -33,7 +37,8 @@
       <nav class="top-nav" aria-label="Main navigation">
         <a class="nav-link active" href="#collection" aria-current="page">Browse demos <span id="nav-count" class="nav-count">...</span></a>
         <a class="nav-link" href="https://github.com/DanLarceny/CentralRepo#submit-something" target="_blank" rel="noopener noreferrer">New here?</a>
-        <a class="nav-link github-link" href="https://github.com/DanLarceny/CentralRepo" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+        <a class="nav-link github-link" href="https://github.com/DanLarceny/CentralRepo" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository (opens in a new tab)"><span class="github-label">GitHub</span><svg class="icon github-external-icon" aria-hidden="true"><use href="#icon-arrow"/></svg><svg class="icon github-mobile-icon" aria-hidden="true"><use href="#icon-code"/></svg></a>
+        <button id="toggle-theme" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="icon theme-light-icon" aria-hidden="true"><use href="#icon-sun"/></svg><svg class="icon theme-dark-icon" aria-hidden="true"><use href="#icon-moon"/></svg></button>
       </nav>
       <a class="button primary nav-submit" href="https://github.com/DanLarceny/CentralRepo/issues/new?template=submit-demo.yml" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">+</span> Share a demo</a>
     </div>
@@ -41,38 +46,50 @@
 
   <div class="page-shell chat-collapsed">
     <div class="filter-rail">
-      <div class="rail-header">
-        <div class="rail-heading"><svg class="icon" aria-hidden="true"><use href="#icon-filter"/></svg><h2 id="discovery-title">Filters</h2></div>
-        <span id="filter-total" hidden></span>
-        <button id="toggle-filters" class="filters-toggle" type="button" aria-expanded="false" aria-controls="discovery"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg><span id="filter-toggle-label" class="sr-only">Expand filters</span></button>
-      </div>
+      <div class="rail-header"><div class="rail-heading"><svg class="icon" aria-hidden="true"><use href="#icon-filter"/></svg><h2 id="discovery-title">Filters</h2></div><span id="filter-total" hidden></span><button id="toggle-filters" class="filters-toggle" type="button" aria-expanded="false" aria-controls="discovery"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg><span id="filter-toggle-label" class="sr-only">Expand filters</span></button></div>
       <aside id="discovery" class="discovery-panel filter-sidebar" aria-labelledby="discovery-title">
         <div class="solution-row"><span class="filter-label">Solution areas</span><div id="area-filters" class="area-filters" role="group" aria-label="Filter by solution area"></div></div>
-        <div class="filter-row">
-          <div id="metadata-filters" class="metadata-filters"></div>
-        </div>
+        <div class="filter-row"><div id="metadata-filters" class="metadata-filters"></div></div>
         <div class="resource-row"><span>Ready-to-use resources</span><div id="resource-filters" role="group" aria-label="Filter by available resources"></div></div>
       </aside>
     </div>
-    <main class="container">
+  <main class="container">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
         <div class="eyebrow"><span class="status-dot"></span> BUILT BY THE SINGAPORE SE COMMUNITY</div>
         <h1 id="page-title">Great conversations<br>start with a <span>great demo.</span></h1>
         <p>Your next customer story is already taking shape. Discover solutions, explore real use cases, and make the community's best work your starting point.</p>
-        <div class="hero-actions">
-          <a class="button secondary" href="https://github.com/DanLarceny/CentralRepo#submit-something" target="_blank" rel="noopener noreferrer"><span>New here? Start here</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
-        </div>
+        <div class="hero-actions"><a class="button secondary" href="https://github.com/DanLarceny/CentralRepo#submit-something" target="_blank" rel="noopener noreferrer">New here? Start here <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a></div>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="art-tile tile-back"><svg class="icon"><use href="#icon-code"/></svg><i></i><i></i><i></i><span>IDEAS INTO IMPACT</span></div>
-        <div class="art-tile tile-front"><span class="art-spark">&#10023;</span><strong>Show what's possible.</strong><div class="art-line"></div><div class="art-line short"></div><div class="art-tags"><span>Build</span><span>Discover</span></div><div class="art-bottom"><span class="status-dot"></span> SG SE Solution Hub <span>&#8599;</span></div></div>
-        <span class="floating-label label-code"><svg class="icon"><use href="#icon-code"/></svg> Community powered</span>
-        <span class="floating-label label-play"><svg class="icon"><use href="#icon-play"/></svg> Customer conversation ready</span>
-        <span class="art-star star-one">&#10022;</span>
+        <svg class="bay-skyline" viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <linearGradient id="bay-facade" x1="0" x2="1" y2="1"><stop stop-color="#26323b"/><stop offset="1" stop-color="#143b55"/></linearGradient>
+            <linearGradient id="bay-roof" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#527086"/><stop offset="1" stop-color="#26323b"/></linearGradient>
+            <linearGradient id="bay-reflection-fade" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="380"><stop stop-color="white" stop-opacity=".5"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+            <pattern id="bay-windows" width="9" height="12" patternUnits="userSpaceOnUse"><path d="M3 2v4" stroke="#75c6ff" stroke-width="1.5" opacity=".65"/></pattern>
+            <mask id="bay-reflection"><rect y="300" width="600" height="80" fill="url(#bay-reflection-fade)"/></mask>
+            <path id="bay-tower-one" d="M190 121h47l9 163h-72Z"/><path id="bay-tower-two" d="M302 121h48l12 163h-72Z"/><path id="bay-tower-three" d="M414 115h47l17 169h-72Z"/>
+          </defs>
+          <g class="bay-stars" fill="#75c6ff"><circle cx="128" cy="58" r="1.5"/><circle cx="279" cy="35" r="2"/><circle cx="460" cy="48" r="1.5"/><circle cx="554" cy="144" r="2"/></g>
+          <g id="bay-landmarks">
+            <g class="bay-city" fill="#143b55" stroke="#527086" stroke-width="1"><path d="M12 284v-63h27v63m6 0V179h30v105m7 0V157h26v127m6 0v-85h32v85"/><path d="M55 179v-15m39-7v-16m26 82h20m-20 13h20m-20 13h20m-62-53h9m-9 15h9m-9 15h9m-9 15h9" fill="none"/></g>
+            <g fill="url(#bay-facade)" stroke="#75c6ff" stroke-opacity=".7" stroke-width="1.4" stroke-linejoin="round"><use href="#bay-tower-one"/><use href="#bay-tower-two"/><use href="#bay-tower-three"/></g>
+            <g class="bay-window-lights" fill="url(#bay-windows)"><use href="#bay-tower-one"/><use href="#bay-tower-two"/><use href="#bay-tower-three"/></g>
+            <g fill="none" stroke="#75c6ff" stroke-opacity=".45" stroke-width="1"><path d="m219 123-8 161m123-161-8 161m120-166 2 166M181 257h64m52-31h61m52 27h65"/></g>
+            <path d="M133 103q176 14 378-11l-11 22q-188 31-354 9Z" fill="url(#bay-roof)" stroke="#75c6ff" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M155 112q171 19 339-9" fill="none" stroke="#ffb900" stroke-opacity=".7" stroke-width="1.5"/>
+            <path d="M164 102q157 10 313-8" fill="none" stroke="#7fba00" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#7fba00" opacity=".8"><circle cx="180" cy="98" r="4"/><circle cx="198" cy="99" r="5"/><circle cx="220" cy="100" r="4"/><circle cx="444" cy="92" r="4"/><circle cx="462" cy="91" r="5"/></g>
+            <g fill="none" stroke="#75c6ff" stroke-opacity=".5" stroke-linecap="round"><path d="M528 284v-57m-17-10q17 26 34 0m-34 0q17 11 34 0m-29-6q12 11 24 0M565 284v-38m-13-8q13 20 26 0m-26 0q13 8 26 0"/><path d="M12 286h575" stroke-opacity=".3"/></g>
+            <g class="bay-beacons" fill="#ffb900"><circle cx="528" cy="226" r="2"/><circle cx="565" cy="245" r="2"/><circle cx="151" cy="286" r="2"/><circle cx="492" cy="286" r="2"/></g>
+          </g>
+          <g mask="url(#bay-reflection)" opacity=".55"><use href="#bay-landmarks" transform="translate(0 405) scale(1 -.35)"/></g>
+          <g class="bay-water" fill="none" stroke="#75c6ff" stroke-width="1" stroke-linecap="round"><path d="M34 310q53-5 106 0t106 0t106 0t106 0t106 0"/><path d="M72 331q43-4 86 0t86 0t86 0t86 0t86 0"/><path d="M146 352q34-3 68 0t68 0t68 0t68 0"/></g>
+        </svg>
       </div>
-      <div class="hero-stats" aria-label="Catalog overview">
+      <button id="toggle-skyline" class="skyline-toggle" type="button" aria-label="Pause skyline animation" title="Pause skyline animation"><svg class="icon" aria-hidden="true"><use href="#icon-pause"/></svg></button>
+      <div class="hero-stats" aria-label="Catalogue overview">
         <div><strong id="demo-total">&mdash;</strong><span>Community demos</span></div>
         <div><strong id="area-total">&mdash;</strong><span>Solution areas represented</span></div>
         <div><strong id="tech-total">&mdash;</strong><span>Products &amp; topics</span></div>
@@ -83,52 +100,37 @@
     <section id="collection" class="catalog" aria-labelledby="catalog-title">
       <div class="section-heading"><div><div class="eyebrow">LESS SEARCHING. MORE SHOWING.</div><h2 id="catalog-title">Find your next showcase<span>.</span></h2></div><span class="collection-note"><span class="status-dot"></span> Shared knowledge. Real possibilities.</span></div>
       <div id="pod-legend" class="pod-legend" role="group" aria-label="Pod colour guide"><span class="legend-label">Pod colours</span></div>
-      <div class="collection-layout">
-        <div class="collection-results">
-          <p id="catalog-notice" class="catalog-notice" role="status" hidden></p>
-          <div class="search-wrapper"><label class="sr-only" for="search">Search the collection</label><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><input id="search" type="search" placeholder="Search demos, products, scenarios..." autocomplete="off"></div>
-          <div id="active-filters" class="active-filters" aria-label="Active filters" hidden></div>
-          <div class="results-bar">
-            <p id="result-count" role="status" aria-live="polite">Loading the collection...</p>
-            <div class="result-actions"><button id="clear-filters" class="text-button" type="button" hidden>Clear all filters</button><label class="sr-only" for="sort">Sort demos</label><select id="sort"><option value="catalog">Catalog order</option><option value="name">Name: A to Z</option><option value="owner">Owner: A to Z</option></select><div class="view-switch" role="group" aria-label="Display mode"><button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg></button><button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg></button></div></div>
-          </div>
-          <p id="sample-notice" class="sample-notice" hidden></p>
-          <div id="demos" aria-busy="true"><div class="message"><span class="loading-dot"></span> Loading community demos...</div></div>
-          <p class="catalog-note">Community-maintained information. Unspecified fields are shown as missing, not inferred.</p>
-          <noscript><p class="message">Enable JavaScript to search and browse the demo collection. You can also <a href="catalog/demos.json">view the catalog directly</a>.</p></noscript>
-        </div>
+      <p id="catalog-notice" class="catalog-notice" role="status" hidden></p>
+      <div class="search-wrapper"><label class="sr-only" for="search">Search the collection</label><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><input id="search" type="search" placeholder="Search demos, products, scenarios..." autocomplete="off"></div>
+      <div id="active-filters" class="active-filters" aria-label="Active filters" hidden></div>
+      <div class="results-bar">
+        <p id="result-count" role="status" aria-live="polite">Loading the collection...</p>
+        <div class="result-actions"><button id="clear-filters" class="text-button" type="button" hidden>Clear all</button><label class="sr-only" for="sort">Sort demos</label><select id="sort"><option value="catalog">Recently approved</option><option value="name">Name: A to Z</option><option value="owner">Owner: A to Z</option></select><div class="view-switch" role="group" aria-label="Display mode"><button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg></button><button type="button" data-view="list" aria-pressed="false" aria-label="List view"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg></button></div></div>
       </div>
+      <p id="sample-notice" class="sample-notice" hidden></p>
+      <div id="demos" aria-busy="true"><div class="message"><span class="loading-dot"></span> Loading community demos...</div></div>
+      <p class="catalog-note">Community-maintained. Missing information is shown as unspecified. Confirm requirements with the project owner before presenting.</p>
+      <noscript><p class="message">Enable JavaScript to search and browse the demo collection. You can also <a href="catalog/demos.json">view the catalogue directly</a>.</p></noscript>
     </section>
-
-    <footer class="footer"><span><strong>SG SE Solution Hub</strong> <span aria-hidden="true">&middot;</span> Built on shared knowledge.</span><span>Stay curious. Keep building.</span></footer>
+    <footer class="footer" aria-label="Contributor credits">
+      <div class="footer-credit">
+        <div class="footer-copy"><p>Built by the <strong>KopiPilots</strong></p><p>Fuelled by kopi. Built on shared knowledge.</p></div>
+      </div>
+      <a class="footer-link" href="https://github.com/DanLarceny/CentralRepo/graphs/contributors" target="_blank" rel="noopener noreferrer">Meet the contributors<span class="sr-only"> (opens in a new tab)</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+    </footer>
   </main>
     <div class="chat-rail">
-      <div class="rail-header">
-        <div class="rail-heading"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg><h2 id="chat-title">Demo assistant</h2></div>
-        <span class="chat-preview">PREVIEW</span>
-        <button id="toggle-chat" class="chat-toggle" type="button" aria-expanded="false" aria-controls="chat-panel" aria-label="Open demo assistant" title="Open demo assistant"><svg class="icon chat-collapse-icon" aria-hidden="true"><use href="#icon-chevron"/></svg><svg class="icon chat-open-icon" aria-hidden="true"><use href="#icon-chat"/></svg></button>
-      </div>
+      <div class="rail-header"><div class="rail-heading"><svg class="icon" aria-hidden="true"><use href="#icon-chat"/></svg><h2 id="chat-title">Demo assistant</h2></div><span class="chat-preview">PREVIEW</span><button id="toggle-chat" class="chat-toggle" type="button" aria-expanded="false" aria-controls="chat-panel" aria-label="Open demo assistant"><svg class="icon chat-collapse-icon" aria-hidden="true"><use href="#icon-chevron"/></svg><svg class="icon chat-open-icon" aria-hidden="true"><use href="#icon-chat"/></svg></button></div>
       <aside id="chat-panel" class="chat-panel" aria-labelledby="chat-title" hidden>
         <div id="chat-scroll" class="chat-scroll">
           <div class="chat-intro"><span class="chat-avatar" aria-hidden="true"><svg class="icon"><use href="#icon-chat"/></svg></span><h3>Your next demo<br>starts here.</h3><p>A space to discover solutions and prepare your next customer conversation.</p></div>
-          <div id="chat-messages" class="chat-messages" role="log" aria-label="Demo assistant conversation" aria-live="polite" aria-relevant="additions text">
-            <div class="chat-message assistant"><span class="chat-speaker">Demo assistant</span><p>Hi! What would you like to showcase? Try a suggested prompt to preview the chat experience.</p></div>
-          </div>
-          <div id="chat-suggestions" class="chat-suggestions" role="group" aria-label="Suggested chat prompts">
-            <button type="button">Find a customer service demo</button>
-            <button type="button">Show me AI solutions</button>
-            <button type="button">Help me prepare a demo</button>
-          </div>
+          <div id="chat-messages" class="chat-messages" role="log" aria-label="Demo assistant conversation" aria-live="polite" aria-relevant="additions text"><div class="chat-message assistant"><span class="chat-speaker">Demo assistant</span><p>Hi! What would you like to showcase? Try a suggested prompt to preview the chat experience.</p></div></div>
+          <div id="chat-suggestions" class="chat-suggestions" role="group" aria-label="Suggested chat prompts"><button type="button">Find a customer service demo</button><button type="button">Show me AI solutions</button><button type="button">Help me prepare a demo</button></div>
         </div>
-        <form id="chat-form" class="chat-composer">
-          <label class="sr-only" for="chat-input">Message the demo assistant</label>
-          <div class="chat-input-row"><input id="chat-input" type="text" placeholder="Ask about demos..." maxlength="500" autocomplete="off" required aria-describedby="chat-disclaimer"><button class="chat-send" type="submit" aria-label="Send message"><svg class="icon" aria-hidden="true"><use href="#icon-send"/></svg></button></div>
-          <p id="chat-disclaimer">UI preview only. No AI connected. Messages stay on this page.</p>
-        </form>
+        <form id="chat-form" class="chat-composer"><label class="sr-only" for="chat-input">Message the demo assistant</label><div class="chat-input-row"><input id="chat-input" type="text" placeholder="Ask about demos..." maxlength="500" autocomplete="off" required aria-describedby="chat-disclaimer"><button class="chat-send" type="submit" aria-label="Send message"><svg class="icon" aria-hidden="true"><use href="#icon-send"/></svg></button></div><p id="chat-disclaimer">UI preview only. No AI connected. Messages stay on this page.</p></form>
       </aside>
     </div>
   </div>
-
   <dialog id="project-dialog" aria-labelledby="project-title"><div class="dialog-shell"><button id="close-dialog" class="icon-button close-dialog" type="button" aria-label="Close project details" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button><div id="project-content"></div></div></dialog>
 </body>
 </html>

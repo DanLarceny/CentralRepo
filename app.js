@@ -39,11 +39,11 @@ const resources = [
   { key: "other", label: "Other links", icon: "book", available: demo => demo.otherLinks.length > 0 }
 ];
 const podThemes = new Map([
-  ["FSI", { tint: "#14344b", accent: "#8ed3ff" }],
-  ["Central Government", { tint: "#432a23", accent: "#ffaf98" }],
-  ["GLC", { tint: "#42391c", accent: "#ffda75" }]
+  ["FSI", { tint: "light-dark(#e4f1fb, #14344b)", accent: "light-dark(#005b96, #8ed3ff)" }],
+  ["Central Government", { tint: "light-dark(#fff0ea, #432a23)", accent: "light-dark(#a33e28, #ffaf98)" }],
+  ["GLC", { tint: "light-dark(#fff4d6, #42391c)", accent: "light-dark(#805b00, #ffda75)" }]
 ]);
-const neutralTheme = { tint: "#29313a", accent: "#c2cbd5" };
+const neutralTheme = { tint: "light-dark(#edf1f5, #29313a)", accent: "light-dark(#485a6a, #c2cbd5)" };
 const selections = Object.fromEntries(["areas", ...filters.map(filter => filter.key), "resources"].map(key => [key, new Set()]));
 const filterParams = { areas: "area", pod: "pod", industries: "industry", products: "product", assetType: "type", scenarios: "scenario", owner: "owner", resources: "resource" };
 let allDemos = [];
@@ -203,12 +203,7 @@ function populateFilters() {
       options.appendChild(label);
     });
     dropdown.append(summary, options);
-    dropdown.addEventListener("toggle", () => {
-      if (dropdown.open) {
-        closeDropdowns(dropdown);
-        positionFilterOptions(dropdown);
-      }
-    });
+    dropdown.addEventListener("toggle", handleDropdownToggle);
     metadataContainer.appendChild(dropdown);
   });
 
@@ -223,8 +218,16 @@ function populateFilters() {
   });
 }
 
+function handleDropdownToggle(event) {
+  const dropdown = event.currentTarget;
+  if (dropdown.open) {
+    closeDropdowns(dropdown);
+    positionFilterOptions(dropdown);
+  }
+}
+
 function closeDropdowns(except) {
-  metadataContainer.querySelectorAll("details[open]").forEach(dropdown => {
+  discoveryPanel.querySelectorAll("details[open]").forEach(dropdown => {
     if (dropdown !== except) dropdown.open = false;
   });
 }
@@ -232,11 +235,14 @@ function closeDropdowns(except) {
 function positionFilterOptions(dropdown) {
   const options = dropdown.querySelector(".filter-options");
   const anchor = dropdown.querySelector("summary").getBoundingClientRect();
+  if (anchor.bottom < 8 || anchor.top > window.innerHeight - 8) {
+    dropdown.open = false;
+    return;
+  }
   const rail = discoveryPanel.getBoundingClientRect();
   const width = Math.min(260, rail.width - 20, window.innerWidth - 20);
-  const headerBottom = document.querySelector(".site-header").getBoundingClientRect().bottom;
   const below = window.innerHeight - anchor.bottom - 14;
-  const above = anchor.top - headerBottom - 14;
+  const above = anchor.top - document.querySelector(".site-header").getBoundingClientRect().bottom - 14;
   options.style.width = `${width}px`;
   const opensAbove = below < Math.min(240, options.scrollHeight) && above > below;
   options.style.maxHeight = `${Math.max(0, Math.min(240, opensAbove ? above : below))}px`;
@@ -245,7 +251,7 @@ function positionFilterOptions(dropdown) {
 }
 
 function positionOpenFilter() {
-  const dropdown = metadataContainer.querySelector("details[open]");
+  const dropdown = discoveryPanel.querySelector("details[open]");
   if (dropdown && !discoveryPanel.hidden) positionFilterOptions(dropdown);
 }
 
@@ -548,6 +554,13 @@ async function loadDemos() {
 searchInput.addEventListener("input", filterDemos);
 sortSelect.addEventListener("change", filterDemos);
 clearFiltersButton.addEventListener("click", resetFilters);
+document.getElementById("toggle-skyline").addEventListener("click", event => {
+  const paused = document.querySelector(".hero").classList.toggle("skyline-paused");
+  const label = paused ? "Play skyline animation" : "Pause skyline animation";
+  event.currentTarget.setAttribute("aria-label", label);
+  event.currentTarget.title = label;
+  event.currentTarget.querySelector("use").setAttribute("href", paused ? "#icon-play" : "#icon-pause");
+});
 filterToggle.addEventListener("click", () => setFiltersOpen(filterToggle.getAttribute("aria-expanded") !== "true"));
 chatToggle.addEventListener("click", () => {
   const open = chatToggle.getAttribute("aria-expanded") !== "true";
@@ -587,10 +600,10 @@ document.querySelectorAll('a[href="#discovery"]').forEach(link => link.addEventL
 document.getElementById("close-dialog").addEventListener("click", () => projectDialog.close());
 projectDialog.addEventListener("close", () => { if (detailsTrigger?.isConnected) detailsTrigger.focus(); });
 projectDialog.addEventListener("click", event => { if (event.target === projectDialog) projectDialog.close(); });
-document.addEventListener("click", event => { if (!metadataContainer.contains(event.target)) closeDropdowns(); });
+document.addEventListener("click", event => { if (!discoveryPanel.contains(event.target)) closeDropdowns(); });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
-    const dropdown = metadataContainer.querySelector("details[open]");
+    const dropdown = discoveryPanel.querySelector("details[open]");
     if (dropdown) {
       dropdown.open = false;
       dropdown.querySelector("summary").focus();
@@ -608,6 +621,7 @@ window.addEventListener("popstate", () => {
   filterDemos();
 });
 window.addEventListener("resize", positionOpenFilter);
+window.addEventListener("scroll", positionOpenFilter, { passive: true });
 restoreFiltersFromURL();
 populateFilters();
 updateFilterControls();
