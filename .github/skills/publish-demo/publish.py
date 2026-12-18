@@ -540,6 +540,18 @@ def tell_reminder(rules: dict, e: dict) -> str:
     return ""
 
 
+def snapshot_org_problem(org: str) -> str:
+    """'' if snapshots can be created in org; else what to do. Personal accounts only work for their own owner (test mode)."""
+    if (gh_json(f"users/{org}") or {}).get("type") != "User":
+        return ""
+    me = (gh_json("user") or {}).get("login", "")
+    if me and me.lower() == org.lower():
+        return ""
+    return (f"snapshots are set to go to {org}, which is someone else's personal GitHub account, so you cannot create "
+            f"repositories there. For testing, send them to your own account: run setup --org {me or '<your GitHub username>'} "
+            "(the copy is then public, so use test files only). In mcaps this goes away: snapshots go to the org.")
+
+
 def needs_snapshot(info: dict, force: bool, media: bool = False) -> bool:
     return force or info["kind"] in ("private", "laptop") or (info["kind"] == "public" and media) or (
         info["kind"] == "org" and (info["api"] or {}).get("visibility") == "private")
@@ -672,6 +684,8 @@ def cmd_plan(a) -> None:
     say(f"  limits: {rules['limits']['text_max_words']} words or fewer each for {', '.join(longs)}")
     guess = (info["repo"] or (info["local"].name if info["local"] else "")).replace("-", " ").replace("_", " ")
     say(f"NAME GUESS: {guess}")
+    if store and snapshot_org_problem(org):
+        say(f"SNAPSHOT PROBLEM (tell the SE exactly this, do not ask them for an organization): {snapshot_org_problem(org)}")
     if store:
         say(f"SNAPSHOT REPOSITORY WILL BE: {org}/{rules['hub']['demo_repo_prefix']}-<pod>-<demo name>, "
             f"e.g. {org}/{snapshot_name(rules, cfg.get('default_pod', 'pod'), guess or 'name')}")
@@ -804,6 +818,9 @@ def cmd_submit(a) -> None:
         stop("no pod given and no usual pod saved; add pod to the values or run setup with --pod")
     filled: list[str] = []
     if snap:
+        problem = snapshot_org_problem(org)
+        if problem:
+            stop(problem)
         name = snapshot_name(rules, e0["pod"], e0.get("demo-name", "") or "demo")
         exists = gh_json(f"repos/{org}/{name}") is not None
         if a.update:

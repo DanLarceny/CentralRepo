@@ -107,6 +107,9 @@ The script checks the same rules the hub checks, makes the org copy if needed, a
 Tell the SE: **"The form is open in your browser with everything filled in. Check it, tick the ownership box at the bottom and click Submit. The hub's
 check will comment within a minute, then a panel member approves it."**
 If the script STOPPED, explain the reason in plain words and what to change; never work around a secrets block.
+If the plan shows SNAPSHOT PROBLEM, or the script stops because snapshots point at someone else's personal account,
+never ask the SE which organization to use: tell them the exact `setup --org <their username>` command the script printed
+(a public test copy in their own account), run it once they agree, then submit again.
 
 ## Updating later
 
