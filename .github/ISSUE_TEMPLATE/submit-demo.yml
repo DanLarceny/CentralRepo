@@ -10,7 +10,7 @@ body:
       value: |
         # Submit to the SG SE Solution Hub
         Only the first five fields and the ownership tick at the bottom are needed to submit. The rest can be left blank: the automatic check tells you what is still needed before approval.
-        Using VS Code? Run `/publish-demo` in your demo's folder instead; it fills all of this in for you.
+        Using VS Code? Run `/publish-demo` in your demo's folder instead; it pre-fills what your notes, README, deck and code support, and you review it all here before clicking Submit.
         Rules: see SUBMISSION-RULES.md in this repository.
   - type: input
     id: demo-name
@@ -61,7 +61,7 @@ body:
     id: use-case
     attributes:
       label: "Business Use Case"
-      description: "Optional. The customer problem and the outcome, 50 words or fewer. No customer names."
+      description: "Optional. Who has the problem, what it is and when it arises, and the outcome, 50 words or fewer. No customer names or data."
       placeholder: "Officers spend hours triaging cases by hand. An agent classifies each case, drafts a reply and routes it, cutting triage time."
     validations:
       required: false
@@ -69,7 +69,7 @@ body:
     id: business-impact
     attributes:
       label: "Business Impact"
-      description: "Optional. The value, 50 words or fewer. Only real, confirmed results; don't invent metrics."
+      description: "Optional. The value, 50 words or fewer. Only documented results; don't invent metrics. Otherwise a qualitative benefit starting 'Expected impact:', or leave blank."
     validations:
       required: false
   - type: input
