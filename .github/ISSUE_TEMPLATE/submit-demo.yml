@@ -124,7 +124,7 @@ body:
     id: video
     attributes:
       label: "Demo Video"
-      description: "Link to a video. Keep files in the repository under 100 MB, or link to a team site."
+      description: "Link to the demo video. /publish-demo stores a video up to 50 MB with the demo and fills this in; otherwise a Stream or team site link."
       placeholder: "https://"
     validations:
       required: false
@@ -132,7 +132,7 @@ body:
     id: presentation
     attributes:
       label: "Presentation Deck"
-      description: "Link to a deck. Prefer a team site link over your own OneDrive."
+      description: "Link to the deck. /publish-demo stores a deck up to 20 MB with the demo and fills this in; otherwise a team site link (not your own OneDrive)."
       placeholder: "https://"
     validations:
       required: false

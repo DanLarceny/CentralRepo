@@ -1,0 +1,44 @@
+# Monthly check of the decks and videos stored with demos (files on GitHub, not SharePoint or Stream links).
+#  - on the 1st of each month: opens one reminder issue per demo whose stored files were last confirmed more than
+#    stale_after_months ago (SUBMISSION-RULES.md), mentioning the owner and backup owner
+#  - a reminder with no reply after a month gets one comment asking the approval panel to step in
+#  - a reply of "still current" or "updated" from the owner, backup owner or an approver closes it; the closing
+#    date counts as the new confirmation. /publish-demo replies "updated" itself when it replaces the files.
+# The label below must match stale_label in SUBMISSION-RULES.md. Scheduled runs only happen on the default branch.
+name: Check stored decks and videos
+
+on:
+  schedule:
+    - cron: "0 1 1 * *"        # 01:00 UTC = 09:00 Singapore time, on the 1st of each month
+  workflow_dispatch:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the hub (for SUBMISSION-RULES.md and the catalogue)
+        uses: actions/checkout@v4
+
+      - name: Open reminders for old decks and videos
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/skills/publish-demo/hubrules.py stale
+
+  reply:
+    if: github.event_name == 'issue_comment' && !github.event.issue.pull_request && contains(github.event.issue.labels.*.name, 'stale-files')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the hub
+        uses: actions/checkout@v4
+
+      - name: Close the reminder if the owner confirmed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/skills/publish-demo/hubrules.py stale-reply --event "$GITHUB_EVENT_PATH"

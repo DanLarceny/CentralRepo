@@ -26,6 +26,14 @@ If the plan says no defaults are saved, ask ONE question: their alias, a backup 
 Run `plan <source>`, where source is the folder the SE named, a GitHub link, or `.` for the open folder.
 Read its output, then read the README, the dependency files and the main code yourself.
 
+**Decks and videos.** If the plan's DECKS AND VIDEOS section says none were found, ask this one question
+before drafting the table: *"Do you have a deck or demo video to include? Give me the file path and I'll store it with the demo (decks up to
+20 MB, videos up to 50 MB), or paste a SharePoint or Stream link."* Then run `plan <source> --media "<path>"` (repeat
+`--media` for each file) so the sizes are checked and the slide text is read. Links go straight into row 13.
+Read every DECK TEXT line: list any customer names, customer data or confidential numbers you see under SE TO CONFIRM.
+If the plan says NO CODE FOUND (the SE only has a deck or video), ask them to make a new empty folder for it and run from
+there; never run on Downloads or Desktop.
+
 ## 3. Draft and confirm in ONE message
 
 Show one numbered table and nothing else above it except a one-line summary of where the code lives and what will happen
@@ -45,7 +53,7 @@ Show one numbered table and nothing else above it except a one-line summary of w
 | 10 | Asset Type | usually Demo |
 | 11 | Demo Owner / Backup Owner | from YOUR DEFAULTS |
 | 12 | Deployment | Deployment Guide URL (the README section, e.g. `...#deployment`), Deployment Instructions (**50 words or fewer**) and Prerequisites (one per line), only from what the README says; blank if it says nothing |
-| 13 | Links and contributors | video, deck and other links found in the README; contributors from PEOPLE IN THE GIT HISTORY if it is a team project |
+| 13 | Deck, video, links and contributors | STORE lines: say "stored with the demo, link filled in automatically"; otherwise SharePoint/Stream links the SE gave or the README has. TOO BIG lines: ask for a link. Contributors from PEOPLE IN THE GIT HISTORY if it is a team project |
 
 Count the words in rows 3, 4 and 12 yourself before showing them.
 
@@ -88,7 +96,11 @@ video = "https://..."
 presentation = "https://..."
 other-links = "https://..."
 contributors = ["colleague_microsoft"]
+media = ['C:\Users\alias\Downloads\pitch.pptx', 'demo\walkthrough.mp4']   # files to store; leave video/presentation out for these
 ```
+
+Use single quotes for Windows paths. Leave `presentation` and `video` out when the files are in `media`: the script
+fills them with links to the stored copies.
 
 Then run ONE command: `submit <source>` (add `--ack-warnings` only if the SE confirmed SE TO CONFIRM lines).
 The script checks the same rules the hub checks, makes the org copy if needed, and opens the pre-filled form.
@@ -99,4 +111,10 @@ If the script STOPPED, explain the reason in plain words and what to change; nev
 ## Updating later
 
 At the next good checkpoint of a snapshot demo, run `submit <source> --update`: it pushes newer files to the
-same org copy, and the hub link keeps working. For linked repositories nothing is needed.
+same org copy, and the hub link keeps working. It replaces stored decks and videos too, says which ones CHANGED,
+keeps the same links, and replies **updated** on the hub's reminder if there is one. For linked org repositories the
+SE commits and pushes changes themselves, then replies **updated** on the reminder.
+
+When you store decks or videos, tell the SE once: *"They're stored with the demo, with a note in hub-files/README.md.
+If the demo changes in a major way, run /publish-demo again to update them. The hub sends you a reminder if they're
+more than 6 months old."*

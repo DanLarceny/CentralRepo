@@ -10,6 +10,8 @@ All rules come from SUBMISSION-RULES.md (the toml block between the rules:start 
 Actions commands (run from the hub repository root):
   python3 .github/skills/publish-demo/hubrules.py check   --event "$GITHUB_EVENT_PATH"
   python3 .github/skills/publish-demo/hubrules.py approve --event "$GITHUB_EVENT_PATH"
+  python3 .github/skills/publish-demo/hubrules.py stale                (monthly: remind owners about old decks/videos)
+  python3 .github/skills/publish-demo/hubrules.py stale-reply --event "$GITHUB_EVENT_PATH"   (a reply on a reminder)
 Needs Python 3.11+ and nothing else. In Actions it talks to GitHub with GITHUB_TOKEN.
 Set HUB_FAKE_API=<file.json> to record GitHub calls to a file instead (used by the tests).
 """
@@ -32,6 +34,9 @@ RULES_FILE = "SUBMISSION-RULES.md"
 RULES_BLOCK = re.compile(r"<!--\s*rules:start\s*-->\s*```toml\s*\n(.*?)```", re.S)
 REPO_URL = re.compile(r"^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
 MARKER = "<!-- sg-se-hub-check -->"
+STORED_FILE = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/blob/\S+$")
+PERSONAL_ONEDRIVE = re.compile(r"https://[a-z0-9-]+-my\.sharepoint\.com/|https://onedrive\.live\.com/|https://1drv\.ms/", re.I)
+ESCALATED = "<!-- hub-stale-escalated -->"
 
 
 # ---------- rules ----------
@@ -186,6 +191,10 @@ def check(e: dict, rules: dict, catalogue: list, phase: str = "approve") -> dict
     for fid in ("video", "presentation", "deployment-url"):
         if e.get(fid) and not e[fid].startswith("https://"):
             errors.append(f"**{rules['_by_id'][fid]['label']}** must be an https:// link.")
+    for fid in ("video", "presentation", "other-links"):
+        if PERSONAL_ONEDRIVE.search(e.get(fid, "") or ""):
+            warnings.append(f"**{rules['_by_id'][fid]['label']}** is a personal OneDrive link, which stops working when "
+                            "you leave. Use a team site, or let /publish-demo store the file with the demo.")
 
     pod = e.get("pod", "")
     if pod:
@@ -437,16 +446,130 @@ def cmd_approve(a) -> int:
     return 0
 
 
+# ---------- monthly reminder about stored decks and videos ----------
+def stored_files(d: dict) -> list[str]:
+    """Links to decks and videos stored on GitHub with the demo (SharePoint and Stream links are not checked)."""
+    other = d.get("otherLinks", "")
+    other = other if isinstance(other, list) else re.split(r"\s+", other or "")
+    out = []
+    for u in [d.get("deckUrl", ""), d.get("videoUrl", ""), *other]:
+        if u and STORED_FILE.match(u) and u not in out:
+            out.append(u)
+    return out
+
+
+def months_between(start: str, end: date) -> int:
+    try:
+        s = date.fromisoformat(start[:10])
+    except ValueError:
+        return 0
+    return (end.year - s.year) * 12 + end.month - s.month - (end.day < s.day)
+
+
+def reminder_issues(repo: str, label: str) -> list:
+    items = api("GET", f"repos/{repo}/issues?labels={urllib.parse.quote(label)}&state=all&per_page=100") or []
+    return [i for i in items if "pull_request" not in i]
+
+
+def demo_of(issue: dict) -> str:
+    m = re.search(r"hub-stale:([a-z0-9-]+)", issue.get("body") or "")
+    return m.group(1) if m else ""
+
+
+def reminder_body(d: dict, files: list[str], months: int, since: str) -> str:
+    who = " ".join(f"@{x}" for x in (d.get("owner"), d.get("backupOwner")) if x)
+    listing = "\n".join(f"- {u}" for u in files)
+    return (f"<!-- hub-stale:{d.get('id', '')} -->\n{who}: the deck and demo video stored with **{d.get('name', '')}** "
+            f"were last confirmed on {since[:10]}, more than {months} months ago.\n\n{listing}\n\n"
+            "**Are they still current?**\n"
+            "- If yes, reply **still current** and this closes.\n"
+            "- If the demo has changed in a major way (a new flow, new products or a new architecture), open it in VS Code, "
+            "run `/publish-demo` to update it (`publish.py submit --update`). The agent replaces the files, keeps the "
+            "links working and replies **updated** here for you.\n\n"
+            "If nobody replies within a month, the approval panel is asked to step in "
+            "(for example, if the owner has moved on).")
+
+
+def cmd_stale(a) -> int:
+    repo = os.environ.get("GITHUB_REPOSITORY", a.repo)
+    rules, root = load_rules(Path(a.root) / RULES_FILE), Path(a.root)
+    label = rules["hub"].get("stale_label", "stale-files")
+    months = rules["limits"].get("stale_after_months", 6)
+    today = date.fromisoformat(a.today) if a.today else date.today()
+    reminders = reminder_issues(repo, label)
+    opened, escalated, ok = [], [], 0
+    for d in load_catalogue(rules, root):
+        files = [] if not isinstance(d, dict) or d.get("sample") else stored_files(d)
+        if not files:
+            continue
+        mine = [i for i in reminders if demo_of(i) == d.get("id")]
+        still_open = [i for i in mine if i.get("state") == "open"]
+        if still_open:
+            it = still_open[0]
+            if months_between(it.get("created_at", ""), today) >= 1:
+                comments = api("GET", f"repos/{repo}/issues/{it['number']}/comments?per_page=100") or []
+                if not any(ESCALATED in (c.get("body") or "") for c in comments):
+                    panel = " ".join(f"@{x}" for x in rules["approval"]["approvers"])
+                    api("POST", f"repos/{repo}/issues/{it['number']}/comments", {"body": (
+                        f"{ESCALATED}\nNo reply from the owner or backup owner in a month. {panel}: please check whether "
+                        f"**{d.get('name', '')}** is still current, and reply **still current**, update it, or ask a "
+                        "colleague to take it over.")})
+                    escalated.append(f"#{it['number']} {d.get('name', '')}")
+            continue
+        confirmed = [(d.get("submission") or {}).get("approvedOn", "")] + [
+            (i.get("closed_at") or "")[:10] for i in mine if i.get("state") == "closed"]
+        since = max(c for c in confirmed if c) if any(confirmed) else ""
+        if since and months_between(since, today) < months:
+            ok += 1
+            continue
+        new = api("POST", f"repos/{repo}/issues", {"title": f"Check the stored deck and video: {d.get('name', '')}",
+                                                    "body": reminder_body(d, files, months, since or "an unknown date"),
+                                                    "labels": [label]})
+        opened.append(f"#{(new or {}).get('number', '?')} {d.get('name', '')}")
+    print(f"stored files up to date: {ok}; reminders opened: {len(opened)} {opened}; escalated: {len(escalated)} {escalated}")
+    output(opened=len(opened), escalated=len(escalated))
+    return 0
+
+
+def cmd_stale_reply(a) -> int:
+    event = json.loads(Path(a.event).read_text(encoding="utf-8"))
+    issue, repo = event["issue"], os.environ.get("GITHUB_REPOSITORY", a.repo)
+    rules, root = load_rules(Path(a.root) / RULES_FILE), Path(a.root)
+    label = rules["hub"].get("stale_label", "stale-files")
+    if issue.get("state") != "open" or label not in [l["name"] for l in issue.get("labels", [])]:
+        return 0
+    who = (event.get("comment") or {}).get("user", {}).get("login", "")
+    text = ((event.get("comment") or {}).get("body") or "").lower()
+    did = "updated" if re.search(r"\bupdated\b", text) else "still current" if "still current" in text else ""
+    if not did:
+        return 0
+    d = next((x for x in load_catalogue(rules, root) if isinstance(x, dict) and x.get("id") == demo_of(issue)), {})
+    allowed = {x.lower() for x in [d.get("owner", ""), d.get("backupOwner", ""), *rules["approval"]["approvers"]] if x}
+    if who.lower() not in allowed:
+        api("POST", f"repos/{repo}/issues/{issue['number']}/comments", {"body": (
+            f"Thanks @{who}. Only the owner, the backup owner or an approver can confirm this, so it stays open.")})
+        return 0
+    months = rules["limits"].get("stale_after_months", 6)
+    api("POST", f"repos/{repo}/issues/{issue['number']}/comments", {"body": (
+        f"Confirmed as **{did}** by @{who} on {date.today().isoformat()}. The next reminder comes in {months} months.")})
+    api("PATCH", f"repos/{repo}/issues/{issue['number']}", {"state": "closed", "state_reason": "completed"})
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="SG SE Solution Hub rules engine")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("check", "approve"):
+    for name in ("check", "approve", "stale-reply"):
         s = sub.add_parser(name)
         s.add_argument("--event", required=True)
         s.add_argument("--root", default=".")
         s.add_argument("--repo", default="")
+    s = sub.add_parser("stale")
+    s.add_argument("--root", default=".")
+    s.add_argument("--repo", default="")
+    s.add_argument("--today", default="", help="pretend today is this date (YYYY-MM-DD), for testing")
     a = ap.parse_args()
-    return {"check": cmd_check, "approve": cmd_approve}[a.cmd](a)
+    return {"check": cmd_check, "approve": cmd_approve, "stale": cmd_stale, "stale-reply": cmd_stale_reply}[a.cmd](a)
 
 
 if __name__ == "__main__":
