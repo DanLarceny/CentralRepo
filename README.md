@@ -10,7 +10,7 @@ The code stays in each demo's own repository; this hub holds the catalogue, the 
 | Your situation | What to do | Effort |
 |---|---|---|
 | The code is already in an org repository, or a public one | **New issue → Submit a demo or solution.** Fill in the first five fields: name, project, solution summary (50 words or fewer), repository link, backup owner. Tick the ownership box at the bottom. | 2 minutes |
-| You use VS Code with GitHub Copilot, or the code is private or only on your laptop | Run **`/publish-demo`** in Copilot Chat in your demo's folder. It reads the code, drafts everything, makes an org copy if needed and opens the form already filled in. You check one table and click Submit. | 5 minutes |
+| You use VS Code with GitHub Copilot, or the code is private or only on your laptop | Run **`/publish-demo`** in Copilot Chat in your demo's folder. It drafts the submission, asks for separate confirmation before any copy or upload, and opens the prefilled GitHub form for you to review and submit. | 5 minutes |
 
 Then: the automatic check comments within a minute (ready for review, or what to fix). A panel member approves it,
 and it appears on the hub page.
@@ -21,15 +21,18 @@ All the rules (fields, word limits, allowed tags, where code must live) are in [
 
 Needs Git, Python 3.11+ and the GitHub CLI (`winget install GitHub.cli`, then `gh auth login` with your work account).
 
-```powershell
-gh repo clone DanLarceny/CentralRepo "$env:TEMP\sg-se-hub" -- --depth 1
-New-Item -ItemType Directory -Force "$HOME\.copilot\skills" | Out-Null
-Copy-Item -Recurse -Force "$env:TEMP\sg-se-hub\.github\skills\publish-demo" "$HOME\.copilot\skills\"
-Copy-Item -Force "$env:TEMP\sg-se-hub\SUBMISSION-RULES.md" "$HOME\.copilot\skills\publish-demo\"
-```
+1. Once the release is available, go to this repository's **Releases** section and download `publish-demo-v4.6.zip` from the **v4.6** release's **Assets**. Do not download GitHub's auto-generated **Source code** archive.
+2. Create `$HOME\.copilot\skills\` if it doesn't exist, then extract the ZIP's top-level `publish-demo` folder into it. Check that `SKILL.md` is at `$HOME\.copilot\skills\publish-demo\SKILL.md`. Don't nest another folder between `skills` and `publish-demo`, or extract into an existing `publish-demo` folder and end up with `publish-demo\publish-demo`.
 
-Open your demo's folder in VS Code, start a new Copilot Chat in Agent mode and type `/publish-demo`.
-To get the newest version later, ask Copilot to run the skill's `update` command.
+The v4.6 bundle is for the pilot: its bundled rules point to the pilot hub (`DanLarceny/CentralRepo`), not a production hub.
+
+To refresh later, download the latest `publish-demo` release bundle and extract it to the same `skills` directory, replacing the bundled files. Keep your saved defaults (`$HOME\.sg-se-hub.toml` by default); they are stored separately and do not need to be reset.
+
+### Run /publish-demo and review
+
+1. Open your own demo folder in VS Code, start a new Copilot Chat in Agent mode and type `/publish-demo`.
+2. Before any copy or upload, review what will be copied, the exact destination and who can see it. Give separate confirmation only if those details are right.
+3. In the prefilled GitHub form, review and edit the fields, tick the ownership box and click **Submit** yourself.
 
 ## How it works
 
