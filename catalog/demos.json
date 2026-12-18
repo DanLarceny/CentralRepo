@@ -45,23 +45,47 @@
     "name": "Customer Insights Copilot",
     "description": "Explore how an AI assistant could bring customer information together and help relationship managers prepare for more relevant conversations.",
     "pod": "FSI",
-    "industries": ["Banking"],
+    "industries": [
+      "Banking"
+    ],
     "project": "Customer Insights",
     "assetType": "Demo",
     "backupOwner": "Sample data team",
-    "solutionAreas": ["Data and AI", "Apps and AI"],
-    "productsAndServices": ["Microsoft Fabric", "Azure AI Search", "Azure OpenAI"],
-    "scenarios": ["Customer insights", "Knowledge discovery"],
+    "solutionAreas": [
+      "Data and AI",
+      "Apps and AI"
+    ],
+    "productsAndServices": [
+      "Microsoft Fabric",
+      "Azure AI Search",
+      "Azure OpenAI"
+    ],
+    "scenarios": [
+      "Customer insights",
+      "Knowledge discovery"
+    ],
     "businessUseCase": "Relationship managers need a unified view of customer information spread across multiple systems.",
     "businessImpact": "Illustrates how consolidating information could support more informed customer conversations.",
-    "repositoryUrls": ["https://example.com/?sample=customer-insights&resource=repository"],
+    "repositoryUrls": [
+      "https://example.com/?sample=customer-insights&resource=repository"
+    ],
     "videoUrl": "https://example.com/?sample=customer-insights&resource=video",
     "deckUrl": "https://example.com/?sample=customer-insights&resource=deck",
     "deploymentInstructions": "Illustrative steps only:\n1. Create a sample workspace.\n2. Load synthetic customer records.\n3. Connect the assistant to the sample data.",
-    "prerequisites": ["Sample Fabric workspace", "Azure AI Search resource", "Synthetic customer data only"],
+    "prerequisites": [
+      "Sample Fabric workspace",
+      "Azure AI Search resource",
+      "Synthetic customer data only"
+    ],
     "owner": "Sample AI team",
-    "contributors": ["Sample data team", "Sample app team"],
-    "tags": ["Copilot", "Analytics"]
+    "contributors": [
+      "Sample data team",
+      "Sample app team"
+    ],
+    "tags": [
+      "Copilot",
+      "Analytics"
+    ]
   },
   {
     "id": "sample-retail-operations",
@@ -69,22 +93,45 @@
     "name": "Retail Operations Command Centre",
     "description": "Visualise store performance, explore inventory trends, and demonstrate how teams could spot operational issues in one dashboard.",
     "pod": "GLC",
-    "industries": ["Cross-industry"],
+    "industries": [
+      "Cross-industry"
+    ],
     "project": "Retail Operations",
     "assetType": "Solution accelerator",
     "backupOwner": "Sample Azure team",
-    "solutionAreas": ["Data and AI", "Azure"],
-    "productsAndServices": ["Microsoft Fabric", "Power BI", "Azure Event Hubs"],
-    "scenarios": ["Inventory visibility", "Operational analytics"],
+    "solutionAreas": [
+      "Data and AI",
+      "Azure"
+    ],
+    "productsAndServices": [
+      "Microsoft Fabric",
+      "Power BI",
+      "Azure Event Hubs"
+    ],
+    "scenarios": [
+      "Inventory visibility",
+      "Operational analytics"
+    ],
     "businessUseCase": "Store teams need a shared view of inventory and trading activity without manually combining reports.",
     "businessImpact": "Shows how shared operational visibility could help teams identify issues and coordinate decisions.",
-    "repositoryUrls": ["https://example.com/?sample=retail-operations&resource=repository"],
+    "repositoryUrls": [
+      "https://example.com/?sample=retail-operations&resource=repository"
+    ],
     "deckUrl": "https://example.com/?sample=retail-operations&resource=deck",
     "deploymentUrl": "https://example.com/?sample=retail-operations&resource=deployment",
-    "prerequisites": ["Sample Fabric capacity", "Power BI workspace", "Synthetic retail data"],
+    "prerequisites": [
+      "Sample Fabric capacity",
+      "Power BI workspace",
+      "Synthetic retail data"
+    ],
     "owner": "Sample data team",
-    "contributors": ["Sample Azure team"],
-    "tags": ["Real-time data", "Dashboards"]
+    "contributors": [
+      "Sample Azure team"
+    ],
+    "tags": [
+      "Real-time data",
+      "Dashboards"
+    ]
   },
   {
     "id": "sample-patient-services",
@@ -92,21 +139,40 @@
     "name": "Patient Services Assistant",
     "description": "Demonstrate an assistant that answers non-clinical service questions and guides people through sample appointment and hospital information.",
     "pod": "GLC",
-    "industries": ["Healthcare"],
+    "industries": [
+      "Healthcare"
+    ],
     "project": "Patient Services",
     "assetType": "Video",
     "backupOwner": "Sample AI team",
-    "solutionAreas": ["Apps and AI"],
-    "productsAndServices": ["Microsoft Copilot Studio", "Azure AI Search", "Power Automate"],
-    "scenarios": ["Customer self-service", "Knowledge discovery"],
+    "solutionAreas": [
+      "Apps and AI"
+    ],
+    "productsAndServices": [
+      "Microsoft Copilot Studio",
+      "Azure AI Search",
+      "Power Automate"
+    ],
+    "scenarios": [
+      "Customer self-service",
+      "Knowledge discovery"
+    ],
     "businessUseCase": "Patients and service staff need an accessible way to find consistent administrative information.",
     "businessImpact": "Illustrates self-service access to approved non-clinical information and clearer service navigation.",
     "videoUrl": "https://example.com/?sample=patient-services&resource=video",
     "deckUrl": "https://example.com/?sample=patient-services&resource=deck",
-    "prerequisites": ["Copilot Studio environment", "Fictional non-clinical FAQ content"],
+    "prerequisites": [
+      "Copilot Studio environment",
+      "Fictional non-clinical FAQ content"
+    ],
     "owner": "Sample app team",
-    "contributors": ["Sample AI team"],
-    "tags": ["Conversational AI", "Automation"]
+    "contributors": [
+      "Sample AI team"
+    ],
+    "tags": [
+      "Conversational AI",
+      "Automation"
+    ]
   },
   {
     "id": "sample-security-investigation",
@@ -114,22 +180,42 @@
     "name": "Security Investigation Workbench",
     "description": "Walk through a fictional security incident, correlate sample signals, and explore how an analyst could prioritise investigation steps.",
     "pod": "Central Government",
-    "industries": ["Cross-industry"],
+    "industries": [
+      "Cross-industry"
+    ],
     "project": "Security Investigation",
     "assetType": "Demo",
     "backupOwner": "Sample security backup team",
-    "solutionAreas": ["Security"],
-    "productsAndServices": ["Microsoft Sentinel", "Microsoft Defender XDR", "Azure Logic Apps"],
-    "scenarios": ["Threat investigation", "Security operations"],
+    "solutionAreas": [
+      "Security"
+    ],
+    "productsAndServices": [
+      "Microsoft Sentinel",
+      "Microsoft Defender XDR",
+      "Azure Logic Apps"
+    ],
+    "scenarios": [
+      "Threat investigation",
+      "Security operations"
+    ],
     "businessUseCase": "Security analysts need context across alerts and a repeatable way to investigate potential incidents.",
     "businessImpact": "Shows how connected evidence and guided workflows could support analyst decision-making.",
-    "repositoryUrls": ["https://example.com/?sample=security-workbench&resource=repository"],
+    "repositoryUrls": [
+      "https://example.com/?sample=security-workbench&resource=repository"
+    ],
     "videoUrl": "https://example.com/?sample=security-workbench&resource=video",
     "deploymentInstructions": "Illustrative steps only:\n1. Create an isolated sample workspace.\n2. Import synthetic alert records.\n3. Walk through the fictional incident.",
-    "prerequisites": ["Sample Sentinel workspace", "Synthetic security alerts", "Appropriate workspace permissions"],
+    "prerequisites": [
+      "Sample Sentinel workspace",
+      "Synthetic security alerts",
+      "Appropriate workspace permissions"
+    ],
     "owner": "Sample security team",
     "contributors": [],
-    "tags": ["Investigation", "SOC"]
+    "tags": [
+      "Investigation",
+      "SOC"
+    ]
   },
   {
     "id": "sample-frontline-workplace",
@@ -137,20 +223,39 @@
     "name": "Connected Frontline Workplace",
     "description": "Explore how frontline teams could find guidance, share shift updates, and coordinate everyday tasks from a familiar collaboration experience.",
     "pod": "GLC",
-    "industries": ["Cross-industry"],
+    "industries": [
+      "Cross-industry"
+    ],
     "project": "Frontline Workplace",
     "assetType": "Deck",
     "backupOwner": "Sample app team",
-    "solutionAreas": ["Modern Work"],
-    "productsAndServices": ["Microsoft Teams", "SharePoint", "Power Automate"],
-    "scenarios": ["Employee experience", "Process automation"],
+    "solutionAreas": [
+      "Modern Work"
+    ],
+    "productsAndServices": [
+      "Microsoft Teams",
+      "SharePoint",
+      "Power Automate"
+    ],
+    "scenarios": [
+      "Employee experience",
+      "Process automation"
+    ],
     "businessUseCase": "Frontline teams need accessible operational guidance and consistent shift handovers.",
     "businessImpact": "Illustrates clearer team coordination and easier access to shared workplace knowledge.",
     "deckUrl": "https://example.com/?sample=frontline-workplace&resource=deck",
-    "prerequisites": ["Sample Microsoft 365 tenant", "Fictional shift and task records"],
+    "prerequisites": [
+      "Sample Microsoft 365 tenant",
+      "Fictional shift and task records"
+    ],
     "owner": "Sample workplace team",
-    "contributors": ["Sample app team"],
-    "tags": ["Collaboration", "Frontline"]
+    "contributors": [
+      "Sample app team"
+    ],
+    "tags": [
+      "Collaboration",
+      "Frontline"
+    ]
   },
   {
     "id": "sample-developer-platform",
@@ -158,13 +263,25 @@
     "name": "Developer Launchpad",
     "description": "Show a sample path from a code change to a deployed application with reusable templates and an automated delivery workflow.",
     "pod": "FSI",
-    "industries": ["Cross-industry"],
+    "industries": [
+      "Cross-industry"
+    ],
     "project": "Developer Launchpad",
     "assetType": "Solution accelerator",
     "backupOwner": "Sample Azure team",
-    "solutionAreas": ["Developer", "Azure"],
-    "productsAndServices": ["GitHub Actions", "GitHub Copilot", "Azure Container Apps"],
-    "scenarios": ["Developer productivity", "Application modernisation"],
+    "solutionAreas": [
+      "Developer",
+      "Azure"
+    ],
+    "productsAndServices": [
+      "GitHub Actions",
+      "GitHub Copilot",
+      "Azure Container Apps"
+    ],
+    "scenarios": [
+      "Developer productivity",
+      "Application modernisation"
+    ],
     "businessUseCase": "Development teams need a consistent starting point for creating, testing, and deploying cloud applications.",
     "businessImpact": "Demonstrates how reusable templates and automation could make delivery workflows more consistent.",
     "repositoryUrls": [
@@ -173,10 +290,19 @@
     ],
     "videoUrl": "https://example.com/?sample=developer-launchpad&resource=video",
     "deploymentUrl": "https://example.com/?sample=developer-launchpad&resource=deployment",
-    "prerequisites": ["Sample GitHub repository", "Azure subscription", "Deployment permissions"],
+    "prerequisites": [
+      "Sample GitHub repository",
+      "Azure subscription",
+      "Deployment permissions"
+    ],
     "owner": "Sample developer team",
-    "contributors": ["Sample Azure team"],
-    "tags": ["DevOps", "CI/CD"]
+    "contributors": [
+      "Sample Azure team"
+    ],
+    "tags": [
+      "DevOps",
+      "CI/CD"
+    ]
   },
   {
     "id": "sample-service-design",
@@ -184,20 +310,84 @@
     "name": "Citizen Service Journey Explorer",
     "description": "Use a fictional service journey to explore customer pain points, map opportunities, and shape a solution-engineering discovery conversation.",
     "pod": "Central Government",
-    "industries": ["Other agencies"],
+    "industries": [
+      "Other agencies"
+    ],
     "project": "Citizen Service Design",
     "assetType": "Deck",
     "backupOwner": "Sample discovery backup team",
     "otherLinks": "https://example.com/?sample=service-journey&resource=workshop",
-    "solutionAreas": ["Other"],
-    "productsAndServices": ["Microsoft Whiteboard", "PowerPoint"],
-    "scenarios": ["Service design", "Customer discovery"],
+    "solutionAreas": [
+      "Other"
+    ],
+    "productsAndServices": [
+      "Microsoft Whiteboard",
+      "PowerPoint"
+    ],
+    "scenarios": [
+      "Service design",
+      "Customer discovery"
+    ],
     "businessUseCase": "Service teams need a shared understanding of citizen journeys before choosing an implementation approach.",
     "businessImpact": "Illustrates how a structured discovery conversation could connect customer needs to solution opportunities.",
     "deckUrl": "https://example.com/?sample=service-journey&resource=deck",
-    "prerequisites": ["Fictional service journey"],
+    "prerequisites": [
+      "Fictional service journey"
+    ],
     "owner": "Sample discovery team",
     "contributors": [],
-    "tags": ["Workshop", "Discovery"]
+    "tags": [
+      "Workshop",
+      "Discovery"
+    ]
+  },
+  {
+    "id": "claims-triage-starter",
+    "name": "Claims Triage Starter",
+    "description": "Triages insurance claims using Azure AI Search and Foundry.",
+    "solutionArea": "Data and AI",
+    "repositoryUrl": "https://github.com/khaiprograms/hub-test-demo-2",
+    "videoUrl": "",
+    "tags": [
+      "Foundry",
+      "Azure AI Search",
+      "Insurance",
+      "FSI",
+      "Claims Triage"
+    ],
+    "owner": "khaiprograms",
+    "solutionAreas": [
+      "Data and AI"
+    ],
+    "productsAndServices": [
+      "Foundry",
+      "Azure AI Search"
+    ],
+    "scenarios": [
+      "Claims triage"
+    ],
+    "businessUseCase": "Insurance teams use claims triage to identify which claims need attention.",
+    "businessImpact": "",
+    "repositoryUrls": [
+      "https://github.com/khaiprograms/hub-test-demo-2"
+    ],
+    "deckUrl": "",
+    "deploymentUrl": "",
+    "deploymentInstructions": "",
+    "prerequisites": [],
+    "contributors": [],
+    "pod": "FSI",
+    "industries": [
+      "Insurance"
+    ],
+    "project": "Claims Triage",
+    "assetType": "Demo",
+    "backupOwner": "grumpyLah",
+    "otherLinks": "",
+    "submission": {
+      "issue": 9,
+      "approvedBy": "khaiprograms",
+      "approvedOn": "2026-12-18"
+    }
   }
 ]
