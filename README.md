@@ -49,21 +49,6 @@ To refresh later, download the latest `publish-demo` release bundle and extract 
 The same rules engine (`.github/skills/publish-demo/hubrules.py`) runs on the SE's laptop and in GitHub, so a submission
 that passes locally passes in the hub.
 
-### Hosting the form on a fork
-
-The website uses the project repository on `https://<owner>.github.io/<repository>/`. On localhost or
-a custom domain it uses the `hub-submission-repository` meta tag in `index.html` (currently
-`gnnnort/CentralRepo`). It displays the destination before handing off to GitHub. It does not poll the
-GitHub API, authenticate, upload files or update the catalog. Verify the prefill in GitHub before submitting.
-
-The updated issue template and workflows must be on the target repository's default branch for the
-handoff to work end to end. Enable issues and Actions and create `demo-submission`, `approved`,
-`ready-for-review` and `needs-changes` there. Publishing the website requires enabling Pages. A
-protected `main` also requires allowing the workflow to open its fallback pull request. Review the
-copied panel list and test-only self-approval setting in `SUBMISSION-RULES.md` before going live:
-this feature does not change them. The `/publish-demo` skill still uses its existing hub configuration,
-independently of the website's destination.
-
 ## Contributing to the hub itself
 
 Changes to the page, the workflows or the rules go through a pull request approved by the panel
