@@ -37,6 +37,20 @@ MARKER = "<!-- sg-se-hub-check -->"
 STORED_FILE = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/blob/\S+$")
 PERSONAL_ONEDRIVE = re.compile(r"https://[a-z0-9-]+-my\.sharepoint\.com/|https://onedrive\.live\.com/|https://1drv\.ms/", re.I)
 ESCALATED = "<!-- hub-stale-escalated -->"
+EDIT = "Edit demo"
+CLEAR = "[clear]"
+OWNERSHIP_LABEL = "Ownership Confirmation"
+OWNERSHIP_TEXT = "I have confirmed the demo owner, backup owner and any listed contributors."
+ENTRY_FIELDS = {
+    "demo-name": ("name",), "project": ("project",), "description": ("description",),
+    "repository": ("repositoryUrl", "repositoryUrls"), "backup-owner": ("backupOwner",),
+    "use-case": ("businessUseCase", "useCase"), "business-impact": ("businessImpact",),
+    "pod": ("pod",), "industries": ("industries",), "products": ("productsAndServices", "products"),
+    "scenarios": ("scenarios",), "asset-type": ("assetType",), "tags": ("tags",),
+    "video": ("videoUrl",), "presentation": ("deckUrl",), "deployment-url": ("deploymentUrl",),
+    "deployment-instructions": ("deploymentInstructions",), "prerequisites": ("prerequisites",),
+    "other-links": ("otherLinks",), "contributors": ("contributors",), "owner": ("owner",),
+}
 
 
 # ---------- rules ----------
@@ -125,29 +139,39 @@ def suggest(value: str, allowed) -> str:
 # ---------- the form's issue body ----------
 def parse_issue_body(body: str, rules: dict) -> dict:
     """GitHub renders an issue form as '### <Label>' headings followed by the answer."""
-    parts = re.split(r"^###\s+(.+?)\s*$", (body or "").replace("\r\n", "\n"), flags=re.M)
+    labels = {f["label"] for f in rules["fields"]} | {OWNERSHIP_LABEL}
+    heading = r"^###[ \t]+(" + "|".join(re.escape(label) for label in sorted(labels)) + r")[ \t]*$"
+    parts = re.split(heading, (body or "").replace("\r\n", "\n"), flags=re.M)
     by_label = {}
     for i in range(1, len(parts) - 1, 2):
+        if parts[i] in by_label:
+            raise ValueError(f"Duplicate **{parts[i]}** section in the issue body.")
         val = parts[i + 1].strip()
-        by_label[parts[i].strip()] = "" if val == "_No response_" else val
-    return {f["id"]: by_label.get(f["label"], "") for f in rules["fields"]}
+        by_label[parts[i]] = "" if val == "_No response_" else val
+    values = {f["id"]: by_label.get(f["label"], "") for f in rules["fields"]}
+    values["ownership-confirmation"] = by_label.get(OWNERSHIP_LABEL, "")
+    return values
 
 
 def render_issue_body(values: dict, rules: dict) -> str:
     """The body GitHub would produce for these values (used by tests and previews)."""
     out = []
     for f in rules["fields"]:
+        if f.get("form") is False:
+            continue
         v = values.get(f["id"], "")
         if isinstance(v, list):
             v = ("\n" if f.get("kind") == "lines" else ", ").join(v)
         out.append(f"### {f['label']}\n\n{v.strip() if v and v.strip() else '_No response_'}\n")
+    if values.get("ownership-confirmation"):
+        out.append(f"### {OWNERSHIP_LABEL}\n\n{values['ownership-confirmation']}\n")
     return "\n".join(out)
 
 
-def normalise(raw: dict, rules: dict, author: str = "") -> dict:
+def normalise(raw: dict, rules: dict, author: str = "", *, defaults: bool = True) -> dict:
     e: dict = {}
     for f in rules["fields"]:
-        v = raw.get(f["id"], "")
+        v = raw.get(f["id"]) or ""
         kind = f.get("kind", "text")
         if kind == "list":
             e[f["id"]] = split_list(v)
@@ -159,13 +183,59 @@ def normalise(raw: dict, rules: dict, author: str = "") -> dict:
             e[f["id"]] = (v if isinstance(v, str) else "").strip().lstrip("@")
         else:
             e[f["id"]] = (v if isinstance(v, str) else ", ".join(v)).strip()
-    if not e.get("owner"):
-        e["owner"] = author.lstrip("@")
-    if not e.get("asset-type"):
-        e["asset-type"] = rules["tagging"]["default_asset_type"]
+    if defaults and e.get("submission-type", "").casefold() != EDIT.casefold():
+        if not e.get("owner"):
+            e["owner"] = author.lstrip("@")
+        if not e.get("asset-type"):
+            e["asset-type"] = rules["tagging"]["default_asset_type"]
     if e.get("repository"):
         e["repository"] = norm_repo(e["repository"])
     return e
+
+
+def entry_strings(value) -> list[str]:
+    items = value if isinstance(value, list) else [value]
+    return [item.strip() for item in items if isinstance(item, str) and item.strip()]
+
+
+def generated_tags(e: dict) -> list[str]:
+    return split_list([*e.get("products", []), *e.get("industries", []), e.get("pod", ""),
+                       e.get("project", ""), *e.get("scenarios", [])])
+
+
+def from_entry(demo: dict, rules: dict) -> dict:
+    values = {}
+    for fid, keys in ENTRY_FIELDS.items():
+        items = next((items for key in keys if (items := entry_strings(demo.get(key)))), [])
+        kind = rules["_by_id"][fid].get("kind")
+        if fid == "repository":
+            values[fid] = next(iter(items), "")
+        elif kind == "user":
+            values[fid] = items[0] if len(items) == 1 else ""
+        elif kind in {"list", "lines", "users"}:
+            values[fid] = ("\n" if kind == "lines" else ", ").join(items)
+        else:
+            values[fid] = ("\n" if fid == "other-links" else " ").join(items)
+    e = normalise(values, rules, defaults=False)
+    auto = {tag.casefold() for tag in generated_tags(e)}
+    e["tags"] = [tag for tag in e["tags"] if tag.casefold() not in auto]
+    return e
+
+
+def resolve_target(e: dict, catalogue: list) -> tuple[int | None, str | None]:
+    operation, target = e.get("submission-type", "").casefold(), e.get("original-catalog-id", "")
+    if operation in {"", "new demo"}:
+        return None, "Select **Edit demo** to use an Original Catalog ID." if target else None
+    if operation != EDIT.casefold():
+        return None, "**Submission Type** must be New demo or Edit demo."
+    if not target:
+        return None, "**Original Catalog ID** is required for an edit."
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", target):
+        return None, "**Original Catalog ID** must be the unchanged ID from the catalogue."
+    matches = [i for i, demo in enumerate(catalogue) if isinstance(demo, dict) and demo.get("id") == target]
+    if len(matches) != 1 or catalogue[matches[0]].get("sample") is True:
+        return None, "**Original Catalog ID** must identify exactly one real demo (not a fictional sample)."
+    return matches[0], None
 
 
 # ---------- the checks ----------
@@ -173,6 +243,25 @@ def check(e: dict, rules: dict, catalogue: list, phase: str = "approve") -> dict
     """Returns {'errors': [...], 'warnings': [...], 'notes': [...], 'derived': {...}} and canonicalises e in place."""
     errors, warnings, notes = [], [], []
     lim, tag = rules["limits"], rules["tagging"]
+    target, problem = resolve_target(e, catalogue)
+    changed, cleared = set(), set()
+    if problem:
+        errors.append(problem)
+    if target is not None:
+        original = from_entry(catalogue[target], rules)
+        notes.append(f"Updates catalog entry `{catalogue[target]['id']}` after panel approval.")
+        for fid in ENTRY_FIELDS:
+            value = e.get(fid)
+            if value in (CLEAR, [CLEAR]):
+                field = rules["_by_id"][fid]
+                if field.get("approve") or fid == "owner":
+                    errors.append(f"**{field['label']}** cannot be cleared.")
+                cleared.add(fid)
+                e[fid] = [] if isinstance(value, list) else ""
+            elif not value:
+                e[fid] = original[fid]
+            if e[fid] != original[fid]:
+                changed.add(fid)
     for f in rules["fields"]:
         needed = f.get("approve") if phase == "approve" else f.get("submit")
         if needed and not e.get(f["id"]):
@@ -240,7 +329,7 @@ def check(e: dict, rules: dict, catalogue: list, phase: str = "approve") -> dict
     if areas:
         e["solution-area"] = areas[0]
 
-    at = canonical(e.get("asset-type", ""), tag["asset_types"])
+    at = canonical(e.get("asset-type") or tag["default_asset_type"], tag["asset_types"])
     if at is None:
         errors.append(f"**Asset Type** '{e.get('asset-type')}' is not one of: {', '.join(tag['asset_types'])}."
                       + suggest(e.get("asset-type", ""), tag["asset_types"]))
@@ -252,17 +341,22 @@ def check(e: dict, rules: dict, catalogue: list, phase: str = "approve") -> dict
     if e.get("owner") and e.get("backup-owner") and e["owner"].lower() == e["backup-owner"].lower():
         errors.append("**Backup Owner** must be a different person from the Demo Owner.")
 
-    demo_id = slug(e.get("demo-name", ""))
-    for d in catalogue:
-        if demo_id and d.get("id") == demo_id:
+    name_id = slug(e.get("demo-name", ""))
+    if e.get("demo-name") and not name_id:
+        errors.append("**Demo Name** must include at least one letter A–Z or digit.")
+    for index, d in enumerate(catalogue):
+        if index == target or not isinstance(d, dict):
+            continue
+        if name_id and (name_id == d.get("id") or name_id == slug(str(d.get("name") or ""))):
             errors.append(f"A demo called '{d.get('name')}' is already in the catalogue; choose another name.")
-        known = {norm_repo(u).lower() for u in [d.get("repositoryUrl", ""), *d.get("repositoryUrls", [])] if u}
+        known = {norm_repo(u).lower() for u in entry_strings(d.get("repositoryUrl")) + entry_strings(d.get("repositoryUrls"))}
         if e.get("repository") and e["repository"].lower() in known:
             errors.append(f"This repository is already in the catalogue as '{d.get('name')}'.")
 
     proj = e.get("project", "")
     if proj:
-        existing = {d.get("project", ""): d for d in catalogue if d.get("project")}
+        existing = {d["project"]: d for d in catalogue if isinstance(d, dict) and entry_strings(d.get("project"))
+                    and isinstance(d["project"], str)}
         c = canonical(proj, existing)
         if c:
             e["project"] = c
@@ -270,14 +364,14 @@ def check(e: dict, rules: dict, catalogue: list, phase: str = "approve") -> dict
         else:
             notes.append(f"Starts a new project **{proj}**; {e.get('owner') or 'the submitter'} owns it.")
     return {"errors": errors, "warnings": warnings, "notes": notes,
-            "derived": {"id": demo_id, "solution_areas": areas}}
+            "derived": {"id": catalogue[target]["id"] if target is not None else name_id, "solution_areas": areas,
+                        "target": target, "changed": changed, "cleared": cleared}}
 
 
 def to_entry(e: dict, res: dict, issue: int | None = None, approver: str = "") -> dict:
     """Catalogue entry. Brendan's original keys first (older pages read them), then the agreed names
     (Ai Ying's page names where both sides had the field, ours where only we had it)."""
-    search_tags = split_list([*e.get("products", []), *e.get("industries", []), e.get("pod", ""),
-                              e.get("project", ""), *e.get("scenarios", []), *e.get("tags", [])])
+    search_tags = split_list([*generated_tags(e), *e.get("tags", [])])
     return {
         # Brendan's original keys
         "id": res["derived"]["id"],
@@ -311,9 +405,36 @@ def to_entry(e: dict, res: dict, issue: int | None = None, approver: str = "") -
     }
 
 
+def update_entry(original: dict, entry: dict, e: dict, res: dict) -> dict:
+    changed, cleared = res["derived"]["changed"], res["derived"]["cleared"]
+    updated = original.copy()
+    for fid in changed:
+        key, *aliases = ENTRY_FIELDS[fid]
+        updated[key] = "" if fid == "asset-type" and fid in cleared else entry[key]
+        if fid == "repository":
+            previous = entry_strings(original.get("repositoryUrl")) or entry_strings(original.get("repositoryUrls"))
+            excluded = {norm_repo(u).casefold() for u in [*previous[:1], e["repository"]]}
+            additional = entry_strings(original.get("repositoryUrls")) + entry_strings(original.get("repositoryUrl"))[1:]
+            updated["repositoryUrls"] = [e["repository"], *dict.fromkeys(
+                url for url in additional if norm_repo(url).casefold() not in excluded)]
+        else:
+            for alias in aliases:
+                if alias in original:
+                    updated[alias] = updated[key]
+    if "products" in changed:
+        for key in ("solutionArea", "solutionAreas"):
+            updated[key] = entry[key]
+    if changed.intersection({"products", "industries", "pod", "project", "scenarios", "tags"}):
+        updated["tags"] = entry["tags"]
+    if updated != original:
+        updated["submission"] = {**(original.get("submission") or {}), "lastUpdate": entry["submission"]}
+    return updated
+
+
 def prefill_url(values: dict, rules: dict) -> str:
     """Link that opens the hub's form with these values already filled in."""
-    q = [("template", rules["hub"]["form_template"]), ("title", f"Demo Submission: {values.get('demo-name', '')}")]
+    title = "Demo Update" if (values.get("submission-type") or "").casefold() == EDIT.casefold() else "Demo Submission"
+    q = [("template", rules["hub"]["form_template"]), ("title", f"{title}: {values.get('demo-name', '')}")]
     for f in rules["fields"]:
         if f.get("form") is False:
             continue
@@ -390,6 +511,35 @@ def output(**kv) -> None:
                 fh.write(f"{k}={v}\n")
 
 
+def issue_values(issue: dict, rules: dict) -> tuple[dict, list[str]]:
+    try:
+        raw = parse_issue_body(issue.get("body", ""), rules)
+    except ValueError as error:
+        return {}, [str(error)]
+    e = normalise(raw, rules, issue["user"]["login"])
+    confirmed = raw["ownership-confirmation"] in {f"- [x] {OWNERSHIP_TEXT}", f"- [X] {OWNERSHIP_TEXT}"}
+    if e.get("submission-type", "").casefold() == EDIT.casefold() and not confirmed:
+        return e, ["**Ownership Confirmation** must be checked for an edit."]
+    return e, []
+
+
+def validate_issue(e: dict, body_errors: list[str], rules: dict, catalogue: list,
+                   issue: int, approver: str = "") -> tuple[dict, dict | None]:
+    if body_errors:
+        return {"errors": body_errors, "warnings": [], "notes": []}, None
+    res = check(e, rules, catalogue)
+    if res["errors"]:
+        return res, None
+    entry = to_entry(e, res, issue, approver)
+    target = res["derived"]["target"]
+    if target is not None:
+        entry = update_entry(catalogue[target], entry, e, res)
+        if entry == catalogue[target]:
+            res["errors"].append("This edit does not change the catalog entry.")
+            return res, None
+    return res, entry
+
+
 def cmd_check(a) -> int:
     event = json.loads(Path(a.event).read_text(encoding="utf-8"))
     issue, repo = event["issue"], os.environ.get("GITHUB_REPOSITORY", a.repo)
@@ -398,8 +548,8 @@ def cmd_check(a) -> int:
     if h["submission_label"] not in [l["name"] for l in issue.get("labels", [])]:
         print("not a submission; nothing to check")
         return 0
-    e = normalise(parse_issue_body(issue.get("body", ""), rules), rules, issue["user"]["login"])
-    res = check(e, rules, load_catalogue(rules, root))
+    e, body_errors = issue_values(issue, rules)
+    res, _ = validate_issue(e, body_errors, rules, load_catalogue(rules, root), issue["number"])
     upsert_comment(repo, issue["number"], report(res, "on submission"))
     ok = not res["errors"]
     set_label(repo, issue["number"], h["ready_label"] if ok else h["changes_label"],
@@ -414,35 +564,42 @@ def cmd_approve(a) -> int:
     rules, root = load_rules(Path(a.root) / RULES_FILE), Path(a.root)
     h, appr = rules["hub"], rules["approval"]
     sender = event["sender"]["login"]
-    if (event.get("label") or {}).get("name") != h["approved_label"]:
+    if (event.get("label") or {}).get("name") != h["approved_label"] or issue.get("state") != "open" or \
+            h["submission_label"] not in [label["name"] for label in issue.get("labels", [])]:
         output(ok="false")
         return 0
     approvers = [x.lower() for x in appr["approvers"]]
-    e = normalise(parse_issue_body(issue.get("body", ""), rules), rules, issue["user"]["login"])
+    e, body_errors = issue_values(issue, rules)
+    catalogue = load_catalogue(rules, root)
+    target, _ = resolve_target(e, catalogue)
+    owners = {issue["user"]["login"].lower(), e.get("owner", "").lower()}
+    if target is not None:
+        owners.update(owner.lstrip("@").lower() for owner in entry_strings(catalogue[target].get("owner")))
     refuse = None
     if sender.lower() not in approvers:
         refuse = f"@{sender} is not on the approval panel, so the approved label was removed. Approvers: " \
                  + ", ".join(f"@{x}" for x in appr["approvers"])
-    elif not appr.get("allow_self_approval") and sender.lower() in {issue["user"]["login"].lower(), e.get("owner", "").lower()}:
+    elif not appr.get("allow_self_approval") and sender.lower() in owners:
         refuse = f"@{sender} submitted or owns this demo and cannot approve it; another panel member needs to."
     if refuse:
         set_label(repo, issue["number"], None, [h["approved_label"]])
         api("POST", f"repos/{repo}/issues/{issue['number']}/comments", {"body": f"### Approval refused\n{refuse}"})
         output(ok="false")
         return 0
-    catalogue = load_catalogue(rules, root)
-    res = check(e, rules, catalogue)
-    if res["errors"]:
+    res, entry = validate_issue(e, body_errors, rules, catalogue, issue["number"], sender)
+    if entry is None:
         set_label(repo, issue["number"], h["changes_label"], [h["approved_label"], h["ready_label"]])
         upsert_comment(repo, issue["number"], report(res, "at approval"))
         output(ok="false")
         return 0
-    entry = to_entry(e, res, issue["number"], sender)
-    catalogue.append(entry)
+    if target is None:
+        catalogue.append(entry)
+    else:
+        catalogue[target] = entry
     p = root / h["catalogue_path"]
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(catalogue, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    output(ok="true", id=entry["id"], name=entry["name"].replace("\n", " "))
+    output(ok="true", id=entry["id"], operation="update" if target is not None else "add")
     return 0
 
 

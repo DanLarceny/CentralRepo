@@ -46,6 +46,17 @@ or changed, the exact destination and its visibility, and waits for your yes.
 | Asset Type, Tags, Other Links, Contributors, Demo Owner | no | no | optional; Demo Owner defaults to whoever submits |
 | Ownership Confirmation | yes | - | SE ticks the box on the form: the owner, backup owner and contributors are correct |
 
+## Suggesting an edit
+
+Open **Edit demo** on a real entry in the hub and review the prefilled values. Legacy entries
+may be missing required information; verify existing values and fill the gaps without guessing
+ownership. Fictional sample cards cannot be edited. On GitHub the submission type must be
+**Edit demo** and **Original Catalog ID** must identify the existing demo, even if the name changes.
+An empty edit field keeps its current value. To remove a populated optional value, enter `[clear]`
+as its only value in GitHub (the website handles this when you erase a populated optional field).
+Required data and the owner cannot be cleared. The edit keeps the ID, any secondary repositories,
+and unrelated metadata. It does not publish until approved.
+
 ## Writing rules
 
 - **Every text field is 50 words or fewer:** Solution Summary, Business Use Case, Business Impact and Deployment Instructions.
@@ -104,13 +115,16 @@ existing projects for you. The first person to submit a project owns it; others 
 
 A panel member checks the submission and adds the **approved** label. Only the people listed as approvers
 in the rules block can approve; anyone else's label is removed. You cannot approve your own submission
-unless the rules block allows it. The automatic check runs again at approval, so nothing that fails the
-rules gets into the catalogue.
+unless the rules block allows it. When self-approval is disabled, neither the submitter, the
+current owner, nor the proposed owner can approve an edit. The automatic check runs again at
+approval, so nothing that fails the rules gets into the catalogue.
 
 ## Pre-filled form link
 
 `https://github.com/<hub repo>/issues/new?template=submit-demo.yml&title=Demo%20Submission:%20<name>`
 followed by `&<field id>=<value>` for each field, URL-encoded. Field ids are in the rules block.
+For edits use `submission-type=Edit%20demo` and the unchanged `original-catalog-id`. Never
+prefill the ownership checkbox: the submitter has to confirm it in GitHub.
 
 ## Rules block (read by the tools)
 
@@ -184,6 +198,18 @@ label = "Backup Owner"
 kind = "user"
 submit = 1
 approve = 1
+[[fields]]
+id = "submission-type"
+label = "Submission Type"
+kind = "choice"
+submit = 0
+approve = 0
+[[fields]]
+id = "original-catalog-id"
+label = "Original Catalog ID"
+kind = "text"
+submit = 0
+approve = 0
 [[fields]]
 id = "use-case"
 label = "Business Use Case"

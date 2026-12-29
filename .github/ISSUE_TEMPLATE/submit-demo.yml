@@ -1,5 +1,5 @@
-name: Submit a demo or solution
-description: Add your demo, solution accelerator, deck or video to the SG SE Solution Hub
+name: Submit or edit a demo
+description: Propose a new demo, solution accelerator, deck or video, or an update to an existing demo
 title: "Demo Submission: "
 labels:
   - demo-submission
@@ -9,7 +9,7 @@ body:
     attributes:
       value: |
         # Submit to the SG SE Solution Hub
-        Only the first five fields and the ownership tick at the bottom are needed to submit. The rest can be left blank: the automatic check tells you what is still needed before approval.
+        Supply the five required details and tick the ownership box at the bottom. For edits, enter **Edit demo** as the submission type and include the original catalog ID. The website can prefill these details.
         Using VS Code? Run `/publish-demo` in your demo's folder instead; it pre-fills what your notes, README, deck and code support, and you review it all here before clicking Submit.
         Rules: see SUBMISSION-RULES.md in this repository.
   - type: input
@@ -56,7 +56,22 @@ body:
     attributes:
       value: |
         ---
-        **Everything below is optional when you submit, except the ownership tick at the very bottom.** Fill in what you can; the check lists what is still needed before approval.
+        Fill in what you can; the check lists what is still needed before approval. For edits, blank fields keep their current values. To remove a populated optional value, enter `[clear]` as its only value. An edit is a suggestion until a panel member approves it.
+  - type: input
+    id: submission-type
+    attributes:
+      label: "Submission Type"
+      description: "Enter Edit demo to update an existing catalog entry. Leave blank or enter New demo to add one."
+      placeholder: "New demo"
+    validations:
+      required: false
+  - type: input
+    id: original-catalog-id
+    attributes:
+      label: "Original Catalog ID"
+      description: "Required for Edit demo. Use the existing ID from the website's edit form or catalog/demos.json, not the proposed name."
+    validations:
+      required: false
   - type: textarea
     id: use-case
     attributes:
@@ -176,7 +191,7 @@ body:
     id: owner
     attributes:
       label: "Demo Owner"
-      description: "Your GitHub username. Blank means whoever submits this form."
+      description: "GitHub username. Blank on a new demo means whoever submits this form; blank on an edit keeps the listed owner."
     validations:
       required: false
   - type: checkboxes
