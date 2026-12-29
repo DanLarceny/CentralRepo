@@ -9,11 +9,16 @@ The code stays in each demo's own repository; this hub holds the catalogue, the 
 
 | Your situation | What to do | Effort |
 |---|---|---|
-| The code is already in an org repository, or a public one | **New issue → Submit a demo or solution.** Fill in the first five fields: name, project, solution summary (50 words or fewer), repository link, backup owner. Tick the ownership box at the bottom. | 2 minutes |
+| The code is already in an org repository, or a public one | On the hub, select **Share a demo**, fill in the five required details and review. Select **Continue to GitHub**, verify the prefill, tick ownership confirmation and submit. You can also use **New issue → Submit or edit a demo** on GitHub. | 2 minutes |
+| You need to correct an existing demo | Select **Edit demo** on its card, review the prefilled values, then continue to GitHub and submit a suggested update. The original entry remains published until approval. | 2 minutes |
 | You use VS Code with GitHub Copilot, or the code is private or only on your laptop | Run **`/publish-demo`** in Copilot Chat in your demo's folder. It drafts the submission, asks for separate confirmation before any copy or upload, and opens the prefilled GitHub form for you to review and submit. | 5 minutes |
 
 Then: the automatic check comments within a minute (ready for review, or what to fix). A panel member approves it,
 and it appears on the hub page.
+
+The website suggests existing projects and scenarios from real catalog entries; you can also enter new ones.
+Use the pickers for Pod, Asset Type, Industries and up to five Products. If a saved industry is not
+available for the selected Pod, it stays visible until you remove or replace it. Cross-industry is always available.
 
 All the rules (fields, word limits, allowed tags, where code must live) are in [SUBMISSION-RULES.md](SUBMISSION-RULES.md).
 
@@ -36,13 +41,28 @@ To refresh later, download the latest `publish-demo` release bundle and extract 
 
 ## How it works
 
-1. **Submit:** the form (by hand, or pre-filled by `/publish-demo`).
+1. **Submit:** the GitHub form (filled by hand or prefilled by the website or `/publish-demo`).
 2. **Automatic check:** `.github/workflows/check-submission.yml` runs the rules in SUBMISSION-RULES.md and labels the submission `ready-for-review` or `needs-changes`.
-3. **Approve:** a panel member adds the `approved` label. `.github/workflows/add-approved-demo.yml` checks they are on the panel (and not the owner), re-runs the rules, and adds the entry to `catalog/demos.json`.
+3. **Approve:** a panel member adds the `approved` label. `.github/workflows/add-approved-demo.yml` verifies the approver against the panel and self-approval policy, re-runs the rules, and adds or updates the entry in `catalog/demos.json`. Edits use the original ID, not the proposed name.
 4. **Browse:** `index.html` reads `catalog/demos.json` and builds the filters from what is in it, so new products or industries appear without editing the page.
 
 The same rules engine (`.github/skills/publish-demo/hubrules.py`) runs on the SE's laptop and in GitHub, so a submission
 that passes locally passes in the hub.
+
+### Hosting the form on a fork
+
+The website uses the project repository on `https://<owner>.github.io/<repository>/`. On localhost or
+a custom domain it uses the `hub-submission-repository` meta tag in `index.html` (currently
+`gnnnort/CentralRepo`). It displays the destination before handing off to GitHub. It does not poll the
+GitHub API, authenticate, upload files or update the catalog. Verify the prefill in GitHub before submitting.
+
+The updated issue template and workflows must be on the target repository's default branch for the
+handoff to work end to end. Enable issues and Actions and create `demo-submission`, `approved`,
+`ready-for-review` and `needs-changes` there. Publishing the website requires enabling Pages. A
+protected `main` also requires allowing the workflow to open its fallback pull request. Review the
+copied panel list and test-only self-approval setting in `SUBMISSION-RULES.md` before going live:
+this feature does not change them. The `/publish-demo` skill still uses its existing hub configuration,
+independently of the website's destination.
 
 ## Contributing to the hub itself
 

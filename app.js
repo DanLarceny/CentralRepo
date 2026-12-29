@@ -49,6 +49,63 @@ const filterParams = { areas: "area", pod: "pod", industries: "industry", produc
 let allDemos = [];
 let catalogState = "loading";
 let detailsTrigger = null;
+const configuredHub = document.querySelector('meta[name="hub-submission-repository"]').content;
+const pagesHub = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
+const pagesRepo = location.pathname.split("/")[1];
+const hubRepo = pagesHub && /^[\w.-]+$/.test(pagesRepo) ? `${pagesHub[1]}/${pagesRepo}` : configuredHub;
+const hubURL = `https://github.com/${hubRepo}`;
+document.querySelectorAll("[data-hub-path]").forEach(link => { link.href = `${hubURL}${link.dataset.hubPath}`; });
+
+const podIndustries = {
+  FSI: ["Banking", "Insurance", "Capital markets"],
+  GLC: ["Transport", "Energy and utilities", "Telco and media", "Healthcare"],
+  "Central Government": ["Health", "Education", "Defence", "Other agencies"]
+};
+const allowedProducts = ["Microsoft 365 Copilot", "Copilot Studio", "Dynamics 365", "Power Platform", "GitHub Copilot",
+  "Foundry", "Azure AI Search", "Fabric", "AKS", "Azure Functions", "App Service", "Azure SQL", "Cosmos DB",
+  "Sentinel", "Defender", "Entra", "Purview"];
+const productLimit = 5;
+const submissionGroups = [
+  ["Required details", [
+    ["demo-name", "Demo Name", ["name"], "text", "The name shown in the catalog.", "required"],
+    ["project", "Project", ["project"], "text", "Choose an existing project or type a new name.", "required"],
+    ["description", "Solution Summary", ["description"], "long", "What the demo does and what someone will see. Up to 50 words.", "required"],
+    ["repository", "GitHub Repository", ["repositoryUrl", "repositoryUrls"], "repo", "Primary code link: https://github.com/owner/repository.", "required"],
+    ["backup-owner", "Backup Owner", ["backupOwner"], "text", "GitHub username of a colleague who can maintain it.", "required"]
+  ]],
+  ["Classification and discovery", [
+    ["pod", "Pod", ["pod"], "select", "Choose a pod to narrow the industry list.", "approval", Object.keys(podIndustries)],
+    ["asset-type", "Asset Type", ["assetType"], "select", "Blank on a new demo means Demo.", "", assetTypes],
+    ["industries", "Industries", ["industries"], "multi", "Choose relevant industries. Cross-industry is always available.", "approval"],
+    ["products", "Products", ["productsAndServices", "products"], "multi", `Choose up to ${productLimit}. Solution areas are derived from these.`, "approval"],
+    ["scenarios", "Business Scenarios", ["scenarios"], "list", "Pick an existing scenario or type your own, separated by commas.", "approval"],
+    ["tags", "Tags", ["tags"], "list", "Extra search words, separated by commas."]
+  ]],
+  ["Business story", [
+    ["use-case", "Business Use Case", ["businessUseCase", "useCase"], "long", "One paragraph, up to 50 words. No customer names or data."],
+    ["business-impact", "Business Impact", ["businessImpact"], "long", "Up to 50 words. Use documented results or a qualitative benefit starting with Expected impact:"]
+  ]],
+  ["Resources and ownership", [
+    ["video", "Demo Video", ["videoUrl"], "url", "Use an HTTPS link to the demo video."],
+    ["presentation", "Presentation Deck", ["deckUrl"], "url", "Use an HTTPS link to a team site or repository, not personal OneDrive."],
+    ["deployment-url", "Deployment Guide URL", ["deploymentUrl"], "url", "Use an HTTPS link to published deployment steps."],
+    ["deployment-instructions", "Deployment Instructions", ["deploymentInstructions"], "long", "Up to 50 words. Only what the documentation says."],
+    ["prerequisites", "Prerequisites", ["prerequisites"], "lines", "One service, permission or tool per line."],
+    ["other-links", "Other Links", ["otherLinks"], "links", "One supporting link per line."],
+    ["contributors", "Contributors", ["contributors"], "list", "Other contributors' GitHub usernames, separated by commas."],
+    ["owner", "Demo Owner", ["owner"], "text", "On a new demo, blank means the GitHub submitter. On an edit, blank keeps the existing owner, if one is listed."]
+  ]]
+];
+const submissionFields = submissionGroups.flatMap(([, fields]) => fields);
+const submissionDialog = document.getElementById("submission-dialog");
+const submissionForm = document.getElementById("submission-form");
+const submissionReview = document.getElementById("submission-review");
+const submissionError = document.getElementById("submission-error");
+const submissionFieldsContainer = document.getElementById("submission-fields");
+const continueSubmission = document.getElementById("continue-submission");
+let submissionTrigger = null;
+let submissionOriginal = null;
+let submissionInitial = {};
 
 function escapeHTML(value) {
   return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -79,6 +136,427 @@ function text(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function submissionList(value) {
+  const seen = new Set();
+  return strings(value.split(/[,;\n]+/).map(item => item.replace(/^\s*[-*]\s+/, ""))).filter(item => {
+    const key = item.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function submissionKey(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function matchSubmissionChoice(value, options) {
+  return options.find(option => submissionKey(option) === submissionKey(value));
+}
+
+function demoNameId(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function repositoryKey(value) {
+  return value.replace(/(?:\.git)?\/?$/, "").toLowerCase();
+}
+
+function allowedIndustries(pod) {
+  const name = matchSubmissionChoice(pod, Object.keys(podIndustries));
+  return [...(name ? podIndustries[name] : Object.values(podIndustries).flat()), "Cross-industry"];
+}
+
+function originalSubmission(demo) {
+  if (!demo) return {};
+  const values = Object.fromEntries(submissionFields.map(([id, , keys, kind]) => {
+    const items = keys.map(key => (Array.isArray(demo[key]) ? demo[key] : [demo[key]]).map(text).filter(Boolean))
+      .find(list => list.length) || [];
+    const value = id === "repository" ? items[0] || ""
+      : ["owner", "backup-owner"].includes(id) && items.length > 1 ? ""
+      : items.join(["list", "multi"].includes(kind) ? ", " : ["lines", "links"].includes(kind) ? "\n" : " ");
+    return [id, value];
+  }));
+  const automatic = new Set([values.pod, values.project, ...["products", "industries", "scenarios"]
+    .flatMap(id => submissionList(values[id]))].map(value => value.toLowerCase()));
+  values.tags = submissionList(values.tags).filter(value => !automatic.has(value.toLowerCase())).join(", ");
+  return values;
+}
+
+function submissionControl(id) {
+  return submissionForm.elements.namedItem(id);
+}
+
+function submissionPicker(id) {
+  return document.getElementById(`submission-${id}-picker`);
+}
+
+function pickerOptions(id) {
+  return id === "products" ? allowedProducts : allowedIndustries(submissionControl("pod").value);
+}
+
+function closeSubmissionPickers(keep) {
+  submissionForm.querySelectorAll(".submission-picker[open]").forEach(picker => {
+    if (picker !== keep) picker.open = false;
+  });
+}
+
+function renderPickerOptions(id) {
+  const picker = submissionPicker(id);
+  const selected = submissionList(submissionControl(id).value);
+  const allowed = pickerOptions(id);
+  const saved = selected.filter(value => !allowed.includes(value));
+  const options = [...saved, ...allowed.filter(option => selected.includes(option) ||
+    !saved.some(value => matchSubmissionChoice(value, allowed) === option))];
+  picker.querySelector(".submission-options").replaceChildren(...options.map(value => {
+    const row = document.createElement("label");
+    const checkbox = document.createElement("input");
+    const supported = Boolean(matchSubmissionChoice(value, allowed));
+    checkbox.type = "checkbox";
+    checkbox.value = value;
+    checkbox.checked = selected.includes(value);
+    checkbox.dataset.supported = String(supported);
+    row.append(checkbox, document.createTextNode(value));
+    if (!allowed.includes(value)) {
+      const note = document.createElement("small");
+      note.textContent = supported ? "Saved spelling" : id === "industries" ? "Unavailable for this pod" : "No longer offered";
+      row.append(note);
+    }
+    return row;
+  }));
+  updatePickerStatus(id);
+}
+
+function updatePickerStatus(id) {
+  const picker = submissionPicker(id);
+  const selected = submissionList(submissionControl(id).value);
+  const unavailable = selected.filter(value => !matchSubmissionChoice(value, pickerOptions(id)));
+  const limit = id === "products" ? productLimit : Infinity;
+  picker.querySelector(".submission-picker-count").textContent = selected.length
+    ? `${selected.length}${id === "products" ? ` of ${limit}` : ""} selected`
+    : `Choose ${id}`;
+  const status = document.getElementById(`submission-${id}-status`);
+  status.textContent = [
+    selected.length ? selected.join(", ") + "." : "",
+    unavailable.length ? `Remove or replace unavailable choices: ${unavailable.join(", ")}.` : "",
+    selected.length > limit ? `Remove choices until at most ${limit} remain.`
+      : selected.length === limit ? "Limit reached. Uncheck a product to choose another." : ""
+  ].filter(Boolean).join(" ");
+  status.classList.toggle("submission-choice-warning", Boolean(unavailable.length || selected.length > limit));
+  picker.querySelectorAll("input").forEach(input => {
+    input.disabled = !input.checked && (selected.length >= limit || input.dataset.supported === "false");
+  });
+}
+
+function setSubmissionSelect(id, value, options) {
+  const control = submissionControl(id);
+  control.querySelector("[data-saved]")?.remove();
+  if (id === "asset-type") {
+    control.options[0].text = !submissionOriginal ? "Use default (Demo)"
+      : value ? "Remove asset type" : "Not specified";
+  }
+  if (value && !options.includes(value)) {
+    const compatible = matchSubmissionChoice(value, options);
+    const option = new Option(`${value} (${compatible ? "saved spelling" : "choose a replacement"})`, value);
+    option.dataset.saved = "";
+    control.add(option, 1);
+  }
+  control.value = value;
+}
+
+function updateSubmissionSuggestions() {
+  const real = allDemos.filter(demo => !demo.sample);
+  const projects = strings(real.map(({ original }) => original.project)).sort((a, b) => a.localeCompare(b));
+  document.getElementById("submission-project-options").replaceChildren(...projects.map(value => new Option(value, value)));
+  const scenarios = submissionList(real.flatMap(({ original }) => strings(original.scenarios)).join(", "))
+    .sort((a, b) => a.localeCompare(b));
+  const menu = document.getElementById("submission-scenario-suggestion");
+  menu.replaceChildren(new Option("Add an existing scenario", ""), ...scenarios.map(value => new Option(value, value)));
+  menu.hidden = !scenarios.length;
+  updateScenarioSuggestions();
+}
+
+function updateScenarioSuggestions() {
+  const selected = submissionList(submissionControl("scenarios").value).map(value => value.toLowerCase());
+  const menu = document.getElementById("submission-scenario-suggestion");
+  for (const option of menu.options) option.disabled = selected.includes(option.value.toLowerCase());
+}
+
+submissionFieldsContainer.innerHTML = submissionGroups.map(([group, fields]) => `
+  <fieldset class="submission-group">
+    <legend>${group}</legend>
+    <div class="submission-grid">${fields.map(([id, label, , kind, hint, required, options]) => {
+      const controlId = `submission-${id}`;
+      const attributes = `id="${controlId}" name="${id}" aria-describedby="${controlId}-help"${required === "required" ? " required" : ""}`;
+      const wide = ["long", "lines", "links", "multi"].includes(kind) || id === "scenarios";
+      let field;
+      if (kind === "select") {
+        field = `<select ${attributes}><option value="">Select a pod</option>${options.map(option => `<option>${option}</option>`).join("")}</select>`;
+      } else if (kind === "multi") {
+        field = `<input type="hidden" id="${controlId}" name="${id}">
+            <details id="${controlId}-picker" class="submission-picker" data-picker="${id}">
+              <summary aria-labelledby="${controlId}-label ${controlId}-count" aria-describedby="${controlId}-help ${controlId}-status">
+                <span id="${controlId}-count" class="submission-picker-count"></span>${icon("chevron")}
+              </summary>
+              <div class="submission-picker-panel">
+                <div class="submission-options" role="group" aria-labelledby="${controlId}-label"></div>
+                <button type="button" class="submission-picker-done">Done</button>
+              </div>
+            </details>
+            <small id="${controlId}-status" class="submission-selection-status" aria-live="polite"></small>`;
+      } else if (["long", "lines", "links"].includes(kind)) {
+        field = `<textarea ${attributes} rows="3"></textarea>`;
+      } else {
+        field = `<input ${attributes} type="${["url", "repo"].includes(kind) ? "url" : "text"}"${id === "project" ? ' list="submission-project-options"' : ""}>`;
+      }
+      const badge = required ? ` <span>${required === "required" ? "Required" : "Needed for approval"}</span>` : "";
+      return `<div class="submission-field${wide ? " full-width" : ""}">
+        ${kind === "multi" ? `<div class="submission-field-label" id="${controlId}-label">${label}${badge}</div>`
+          : `<label for="${controlId}">${label}${badge}</label>`}
+        ${field}
+        ${id === "project" ? '<datalist id="submission-project-options"></datalist>' : ""}
+        ${id === "scenarios" ? '<select id="submission-scenario-suggestion" aria-label="Add an existing scenario" hidden></select>' : ""}
+        <small id="${controlId}-help">${hint}</small>
+      </div>`;
+    }).join("")}</div>
+  </fieldset>`).join("");
+
+function displaySubmissionError(message, control) {
+  if (control) control.closest(".submission-field").firstElementChild.after(submissionError);
+  else submissionFieldsContainer.after(submissionError);
+  submissionError.hidden = !message;
+  submissionError.textContent = message;
+  if (control) {
+    control.setAttribute("aria-invalid", "true");
+    control.setAttribute("aria-errormessage", submissionError.id);
+    control.focus();
+  } else if (message) {
+    submissionError.focus();
+  }
+}
+
+function clearSubmissionError() {
+  submissionForm.querySelectorAll("[aria-invalid]").forEach(control => {
+    control.removeAttribute("aria-invalid");
+    control.removeAttribute("aria-errormessage");
+  });
+  displaySubmissionError("");
+}
+
+function showSubmissionFieldError(id, message) {
+  const picker = submissionPicker(id);
+  if (picker) {
+    closeSubmissionPickers(picker);
+    picker.open = true;
+  }
+  displaySubmissionError(message, picker ? picker.querySelector("summary") : submissionControl(id));
+}
+
+function openSubmission(demo, trigger) {
+  submissionTrigger = trigger;
+  submissionOriginal = demo;
+  submissionInitial = originalSubmission(demo);
+  closeSubmissionPickers();
+  submissionFields.forEach(([id, , , kind, , , options]) => {
+    const value = submissionInitial[id] || "";
+    if (kind === "select") setSubmissionSelect(id, value, options);
+    else submissionControl(id).value = kind === "multi" ? submissionList(value).join(", ") : value;
+  });
+  // Use the displayed values when comparing fields such as GitHub's single-line inputs.
+  if (demo) submissionFields.forEach(([id]) => { submissionInitial[id] = submissionControl(id).value.trim(); });
+  clearSubmissionError();
+  renderPickerOptions("industries");
+  renderPickerOptions("products");
+  updateScenarioSuggestions();
+  const title = document.getElementById("submission-title");
+  title.textContent = demo ? "Edit demo" : "Share a demo";
+  document.getElementById("submission-target").textContent =
+    `${demo ? `Editing ${text(demo.name) || "an existing demo"} (${demo.id}). ` : ""}GitHub destination: ${hubRepo}.`;
+  document.getElementById("submission-edit-note").hidden = !demo;
+  document.getElementById("submission-rules").href = `${hubURL}/blob/HEAD/SUBMISSION-RULES.md`;
+  submissionReview.hidden = true;
+  submissionForm.hidden = false;
+  submissionDialog.showModal();
+  title.focus();
+  submissionDialog.scrollTop = 0;
+}
+
+function isHTTPS(value) {
+  return !/\s/.test(value) && Boolean(safeURL(value) && value.startsWith("https://"));
+}
+
+function validateSubmission(values) {
+  const reserved = ["Submission Type", "Original Catalog ID", "Ownership Confirmation", "Solution Area",
+    ...submissionFields.map(([, label]) => label)];
+  const conflicts = value => value.split(/\r?\n/).some(line => {
+    const heading = /^###[ \t]+(.+?)\s*$/.exec(line);
+    return heading && reserved.includes(heading[1]);
+  });
+  for (const [id, label, , kind, , required, options] of submissionFields) {
+    const value = values[id];
+    if (!value) {
+      if (required === "required") return [id, `Enter ${label}.`];
+      continue;
+    }
+    if (value === "[clear]" || value === "_No response_" || conflicts(value)) {
+      return [id, `${label} contains a value reserved by the GitHub form.`];
+    }
+    if (id === "demo-name" && !/[a-z0-9]/i.test(value)) return [id, "Enter a name with at least one letter A–Z or digit."];
+    if (kind === "long" && value.split(/\s+/).length > 50) return [id, `${label} must be 50 words or fewer.`];
+    if (kind === "repo" && !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(value)) {
+      return [id, "Enter a GitHub repository link in the form https://github.com/owner/repository."];
+    }
+    if (kind === "url" && !isHTTPS(value)) return [id, `${label} must be a valid HTTPS link.`];
+    if (kind === "list" && !submissionList(value).length) return [id, `Enter at least one value for ${label}.`];
+    if (options && !matchSubmissionChoice(value, options)) {
+      return [id, `Replace the saved ${label} with one of the available choices.`];
+    }
+    if (id === "industries" && submissionList(value).some(item => !matchSubmissionChoice(item, allowedIndustries(values.pod)))) {
+      return [id, "Remove or replace industries that are not available for the selected pod."];
+    }
+    if (id === "products") {
+      const products = submissionList(value);
+      if (products.length > productLimit || products.some(item => !matchSubmissionChoice(item, allowedProducts))) {
+        return [id, `Keep up to ${productLimit} available products. Remove or replace any unavailable choices.`];
+      }
+    }
+  }
+  const username = value => value.replace(/^@+/, "").toLowerCase();
+  const owner = values.owner || submissionInitial.owner || "";
+  if (owner && username(owner) === username(values["backup-owner"])) {
+    return ["backup-owner", "Choose a different person from the demo owner."];
+  }
+  const nameId = demoNameId(values["demo-name"]);
+  const repo = repositoryKey(values.repository);
+  for (const { original } of allDemos) {
+    if (original === submissionOriginal) continue;
+    if (nameId === original.id || nameId === demoNameId(text(original.name))) {
+      return ["demo-name", "That demo name is already in the catalog. Choose another name."];
+    }
+    if ([...strings(original.repositoryUrl), ...strings(original.repositoryUrls)].some(url => repositoryKey(url) === repo)) {
+      return ["repository", "That repository is already used by another demo in the catalog."];
+    }
+  }
+  return null;
+}
+
+function reviewSubmission(event) {
+  event.preventDefault();
+  clearSubmissionError();
+  const values = Object.fromEntries(new FormData(submissionForm).entries());
+  Object.keys(values).forEach(id => { values[id] = values[id].trim(); });
+  const error = validateSubmission(values);
+  if (error) {
+    showSubmissionFieldError(...error);
+    return;
+  }
+  const edit = Boolean(submissionOriginal);
+  if (edit && submissionFields.every(([id]) => values[id] === submissionInitial[id] ||
+      (id === "owner" && !values[id]))) {
+    displaySubmissionError("Change at least one field before requesting an edit.");
+    return;
+  }
+  const url = new URL(`${hubURL}/issues/new`);
+  url.searchParams.set("template", "submit-demo.yml");
+  url.searchParams.set("title", `Demo ${edit ? "Update" : "Submission"}: ${values["demo-name"]}`);
+  url.searchParams.set("submission-type", edit ? "Edit demo" : "New demo");
+  if (edit) url.searchParams.set("original-catalog-id", submissionOriginal.id);
+  for (const [id, , , , , required] of submissionFields) {
+    const value = values[id];
+    if (value && (!edit || required === "required" || value !== submissionInitial[id])) url.searchParams.set(id, value);
+    if (edit && !value && submissionInitial[id] && !required && id !== "owner") url.searchParams.set(id, "[clear]");
+    if (edit && !value && submissionInitial[id] && required === "approval") {
+      showSubmissionFieldError(id, "This existing value is required for approval; keep it or choose a replacement.");
+      return;
+    }
+  }
+  if (url.href.length > 8000) {
+    displaySubmissionError("This draft is too long for a GitHub prefill link. Shorten it or copy your extra details into GitHub manually. No values were sent.");
+    return;
+  }
+  const missing = submissionFields.filter(([id, , , , , required]) =>
+    (required === "approval" && !values[id]) || (id === "owner" && edit && !submissionInitial.owner && !values.owner));
+  const missingNote = document.getElementById("submission-missing");
+  missingNote.hidden = !missing.length;
+  missingNote.textContent = `Still needed for approval: ${missing.map(([, label]) => label).join(", ")}.`;
+  const rows = submissionFields.map(([id, label]) => {
+    const cleared = url.searchParams.get(id) === "[clear]";
+    const retained = edit && !url.searchParams.has(id) && submissionInitial[id];
+    const value = cleared ? "Remove this value" : retained ? `${submissionInitial[id]} (kept)` : values[id];
+    return value ? `<div><dt>${label}</dt><dd>${escapeHTML(value)}</dd></div>` : "";
+  });
+  document.getElementById("submission-summary").innerHTML = rows.join("");
+  continueSubmission.href = url.href;
+  closeSubmissionPickers();
+  submissionForm.hidden = true;
+  submissionReview.hidden = false;
+  document.getElementById("submission-review-title").focus();
+  submissionDialog.scrollTop = 0;
+}
+
+document.getElementById("share-demo").addEventListener("click", event => openSubmission(null, event.currentTarget));
+document.getElementById("close-submission").addEventListener("click", () => submissionDialog.close());
+submissionDialog.addEventListener("close", () => {
+  if (submissionTrigger?.isConnected) submissionTrigger.focus();
+  submissionForm.reset();
+  submissionOriginal = null;
+  submissionInitial = {};
+  continueSubmission.removeAttribute("href");
+  document.getElementById("submission-summary").replaceChildren();
+});
+submissionForm.addEventListener("submit", reviewSubmission);
+submissionForm.addEventListener("input", event => {
+  clearSubmissionError();
+  if (event.target.name === "scenarios") updateScenarioSuggestions();
+});
+submissionForm.addEventListener("change", event => {
+  const input = event.target;
+  if (input.name === "pod") renderPickerOptions("industries");
+  if (input.id === "submission-scenario-suggestion" && input.value) {
+    const control = submissionControl("scenarios");
+    control.value = [...submissionList(control.value), input.value].join(", ");
+    input.value = "";
+    updateScenarioSuggestions();
+  }
+  const picker = input.closest(".submission-picker");
+  if (!picker || input.type !== "checkbox") return;
+  const id = picker.dataset.picker;
+  const control = submissionControl(id);
+  const selected = submissionList(control.value);
+  control.value = (input.checked ? [...selected, input.value] : selected.filter(value => value !== input.value)).join(", ");
+  if (!input.checked && !pickerOptions(id).includes(input.value)) {
+    renderPickerOptions(id);
+    picker.querySelector("summary").focus();
+  } else {
+    updatePickerStatus(id);
+  }
+});
+submissionForm.querySelectorAll(".submission-picker").forEach(picker => {
+  const summary = picker.querySelector("summary");
+  summary.addEventListener("click", () => closeSubmissionPickers(picker));
+  picker.querySelector(".submission-picker-done").addEventListener("click", () => {
+    picker.open = false;
+    summary.focus();
+  });
+});
+submissionDialog.addEventListener("click", event => {
+  closeSubmissionPickers(event.target.closest(".submission-picker"));
+});
+submissionDialog.addEventListener("keydown", event => {
+  const picker = submissionForm.querySelector(".submission-picker[open]");
+  if (event.key !== "Escape" || !picker || !picker.contains(event.target)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  picker.open = false;
+  picker.querySelector("summary").focus();
+});
+document.getElementById("revise-submission").addEventListener("click", () => {
+  submissionReview.hidden = true;
+  submissionForm.hidden = false;
+  document.getElementById("submission-title").focus();
+  submissionDialog.scrollTop = 0;
+});
+
 function canonicalArea(area) {
   const normalized = area.replaceAll("&", "and").replace(/\s+/g, " ").trim();
   return solutionAreas.find(value => value.toLowerCase() === normalized.toLowerCase()) || missingValue;
@@ -101,6 +579,7 @@ function normalizeDemo(demo, index) {
   const products = strings(demo.productsAndServices);
   const tags = strings(demo.tags);
   return {
+    original: demo,
     sample: demo.sample === true,
     name: text(demo.name) || missingValue,
     description: text(demo.description) || missingValue,
@@ -330,6 +809,8 @@ function renderDemos(demos) {
     showMessage("No demos match just yet", allDemos.length ? "Try a broader search or remove a filter. Selections match any value within a category and all categories together." : "The collection is ready for its first contribution.", "Reset filters", resetFilters);
     return;
   }
+  const idCounts = new Map();
+  allDemos.forEach(({ original: { id } }) => { idCounts.set(id, (idCounts.get(id) || 0) + 1); });
   const fragment = document.createDocumentFragment();
   demos.forEach((demo, index) => {
     const card = document.createElement("article");
@@ -340,6 +821,8 @@ function renderDemos(demos) {
     card.style.setProperty("--accent", theme.accent);
     const initials = demo.owner.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
     const availableResources = resources.filter(resource => resource.key !== "repository" && resource.available(demo));
+    const id = text(demo.original.id);
+    const editable = !demo.sample && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && idCounts.get(id) === 1;
     card.innerHTML = `
       <div class="card-banner" aria-hidden="true"><span class="banner-label">${demo.sample ? "Sample &middot; Placeholder links" : "SG SE Solution Hub"}</span>${icon("layers", "icon demo-glyph")}</div>
       <div class="card-body">
@@ -351,8 +834,9 @@ function renderDemos(demos) {
         <div class="card-resources">${availableResources.map(resource => `<span role="img" aria-label="${escapeHTML(resource.label)}" title="${escapeHTML(resource.label)}">${icon(resource.icon)}</span>`).join("")}</div>
         <div class="card-owner"><span class="avatar" aria-hidden="true">${escapeHTML(initials)}</span><span class="owner-details"><span><span class="owner-label">Owner</span><span class="owner-name" title="${escapeHTML(demo.owner)}">${escapeHTML(demo.owner)}</span></span><span><span class="owner-label">Backup</span><span class="owner-name" title="${escapeHTML(demo.backupOwner)}">${escapeHTML(demo.backupOwner)}</span></span></span></div>
       </div>
-      <div class="actions">${demo.repositoryUrls.length ? externalLink(demo.repositoryUrls[0], "Repository", `View repository for ${demo.name}`) : ""}<button class="details-button" type="button" aria-label="${escapeHTML(`View details for ${demo.name}`)}" aria-haspopup="dialog">View details <span aria-hidden="true">&#8594;</span></button></div>`;
+      <div class="actions">${demo.repositoryUrls.length ? externalLink(demo.repositoryUrls[0], "Repository", `View repository for ${demo.name}`) : ""}<button class="details-button" type="button" aria-label="${escapeHTML(`View details for ${demo.name}`)}" aria-haspopup="dialog">View details <span aria-hidden="true">&#8594;</span></button>${editable ? `<button class="edit-demo-button" type="button" aria-label="${escapeHTML(`Edit demo: ${demo.name}`)}" aria-haspopup="dialog">Edit demo</button>` : ""}</div>`;
     card.querySelector(".details-button").addEventListener("click", event => openProject(demo, event.currentTarget));
+    card.querySelector(".edit-demo-button")?.addEventListener("click", event => openSubmission(demo.original, event.currentTarget));
     fragment.appendChild(card);
   });
   demoContainer.appendChild(fragment);
@@ -505,6 +989,7 @@ async function loadDemos() {
     const catalog = await response.json();
     if (!Array.isArray(catalog)) throw new Error("Demo catalog must be an array.");
     allDemos = catalog.map(normalizeDemo).filter(Boolean).sort((a, b) => b.approvedOn.localeCompare(a.approvedOn));
+    updateSubmissionSuggestions();
     catalogState = "ready";
     const skipped = catalog.length - allDemos.length;
     catalogNotice.hidden = skipped === 0;

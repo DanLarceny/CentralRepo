@@ -20,13 +20,13 @@ concurrency:
 
 jobs:
   add-demo:
-    if: github.event.label.name == 'approved' && contains(github.event.issue.labels.*.name, 'demo-submission')
+    if: github.event.issue.state == 'open' && github.event.label.name == 'approved' && contains(github.event.issue.labels.*.name, 'demo-submission')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the hub
         uses: actions/checkout@v4
 
-      - name: Check the approver, re-check the rules and add the entry
+      - name: Check the approver, re-check the rules and apply the submission
         id: approve
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -39,18 +39,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ github.event.issue.number }}
           DEMO_ID: ${{ steps.approve.outputs.id }}
+          OPERATION: ${{ steps.approve.outputs.operation }}
         run: |
+          case "$OPERATION" in
+            add) action=Add ;;
+            update) action=Update ;;
+            *) echo "::error::Unknown catalogue operation"; exit 1 ;;
+          esac
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add catalog/demos.json
-          git commit -m "Add approved demo from issue #$ISSUE"
+          git commit -m "$action approved demo from issue #$ISSUE"
           if git push origin HEAD:main; then
             echo "how=main" >> "$GITHUB_OUTPUT"
           else
             branch="catalog/issue-$ISSUE-$DEMO_ID"
             git push origin "HEAD:refs/heads/$branch"
             url=$(gh pr create --base main --head "$branch" \
-              --title "Add approved demo from issue #$ISSUE" \
+              --title "$action approved demo from issue #$ISSUE" \
               --body "Approved in #$ISSUE. main is protected, so this catalogue change needs merging.")
             echo "how=pr" >> "$GITHUB_OUTPUT"
             echo "pr=$url" >> "$GITHUB_OUTPUT"
@@ -64,9 +70,15 @@ jobs:
           SENDER: ${{ github.event.sender.login }}
           HOW: ${{ steps.save.outputs.how }}
           PR: ${{ steps.save.outputs.pr }}
+          OPERATION: ${{ steps.approve.outputs.operation }}
         run: |
+          if [ "$OPERATION" = "update" ]; then
+            result="the catalogue entry was updated"
+          else
+            result="the demo was added to the catalogue"
+          fi
           if [ "$HOW" = "main" ]; then
-            gh issue comment "$ISSUE" --body "Approved by @$SENDER and added to the catalogue. It shows on the hub page after the next Pages build (usually a minute or two)."
+            gh issue comment "$ISSUE" --body "Approved by @$SENDER; $result. It shows on the hub page after the next Pages build (usually a minute or two)."
             gh issue close "$ISSUE" --reason completed
           else
             gh issue comment "$ISSUE" --body "Approved by @$SENDER. main is protected, so the catalogue change is waiting in $PR"

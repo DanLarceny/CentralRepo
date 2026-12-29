@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Explore demos, discover solutions, and build your next customer conversation with the SG SE Solution Hub.">
+  <meta name="hub-submission-repository" content="gnnnort/CentralRepo">
   <title>Demo collection | SG SE Solution Hub</title>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
@@ -36,11 +37,11 @@
       <a class="brand" href="./" aria-label="SG SE Solution Hub home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>SG SE <strong>Solution Hub</strong><small>BUILD. SHARE. INSPIRE.</small></span></a>
       <nav class="top-nav" aria-label="Main navigation">
         <a class="nav-link active" href="#collection" aria-current="page">Browse demos <span id="nav-count" class="nav-count">...</span></a>
-        <a class="nav-link" href="https://github.com/DanLarceny/CentralRepo#submit-something" target="_blank" rel="noopener noreferrer">New here?</a>
-        <a class="nav-link github-link" href="https://github.com/DanLarceny/CentralRepo" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository (opens in a new tab)"><span class="github-label">GitHub</span><svg class="icon github-external-icon" aria-hidden="true"><use href="#icon-arrow"/></svg><svg class="icon github-mobile-icon" aria-hidden="true"><use href="#icon-code"/></svg></a>
+        <a class="nav-link" data-hub-path="#submit-something" href="https://github.com/gnnnort/CentralRepo#submit-something" target="_blank" rel="noopener noreferrer">New here?</a>
+        <a class="nav-link github-link" data-hub-path="" href="https://github.com/gnnnort/CentralRepo" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository (opens in a new tab)"><span class="github-label">GitHub</span><svg class="icon github-external-icon" aria-hidden="true"><use href="#icon-arrow"/></svg><svg class="icon github-mobile-icon" aria-hidden="true"><use href="#icon-code"/></svg></a>
         <button id="toggle-theme" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="icon theme-light-icon" aria-hidden="true"><use href="#icon-sun"/></svg><svg class="icon theme-dark-icon" aria-hidden="true"><use href="#icon-moon"/></svg></button>
       </nav>
-      <a class="button primary nav-submit" href="https://github.com/DanLarceny/CentralRepo/issues/new?template=submit-demo.yml" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">+</span> Share a demo</a>
+      <button type="button" class="button primary nav-submit" id="share-demo" aria-haspopup="dialog"><span aria-hidden="true">+</span> Share a demo</button>
     </div>
   </header>
 
@@ -59,7 +60,7 @@
         <div class="eyebrow"><span class="status-dot"></span> BUILT BY THE SINGAPORE SE COMMUNITY</div>
         <h1 id="page-title">Great conversations<br>start with a <span>great demo.</span></h1>
         <p>Your next customer story is already taking shape. Discover solutions, explore real use cases, and make the community's best work your starting point.</p>
-        <div class="hero-actions"><a class="button secondary" href="https://github.com/DanLarceny/CentralRepo#submit-something" target="_blank" rel="noopener noreferrer">New here? Start here <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a></div>
+        <div class="hero-actions"><a class="button secondary" data-hub-path="#submit-something" href="https://github.com/gnnnort/CentralRepo#submit-something" target="_blank" rel="noopener noreferrer">New here? Start here <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a></div>
       </div>
       <div class="hero-art" aria-hidden="true">
         <svg class="bay-skyline" viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg" focusable="false">
@@ -132,5 +133,28 @@
     </div>
   </div>
   <dialog id="project-dialog" aria-labelledby="project-title"><div class="dialog-shell"><button id="close-dialog" class="icon-button close-dialog" type="button" aria-label="Close project details" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button><div id="project-content"></div></div></dialog>
+  <dialog id="submission-dialog" aria-labelledby="submission-title" aria-describedby="submission-intro">
+    <div class="dialog-shell">
+      <button id="close-submission" class="icon-button close-dialog" type="button" aria-label="Close submission"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+      <div class="eyebrow">SG SE SOLUTION HUB / CONTRIBUTIONS</div>
+      <h2 id="submission-title" tabindex="-1">Share a demo</h2>
+      <p id="submission-intro" class="project-summary">Draft and review here. Submit the final issue on GitHub; a panel member must approve it before the catalog changes.</p>
+      <p id="submission-target" class="submission-note"></p>
+      <form id="submission-form" novalidate>
+        <p class="submission-note">Fields marked <strong>required</strong> are needed to submit. Fields marked <strong>needed for approval</strong> can be filled later on GitHub. Do not include secrets or customer data. <a id="submission-rules" href="SUBMISSION-RULES.md" target="_blank" rel="noopener noreferrer">Read the submission rules</a>.</p>
+        <p id="submission-edit-note" class="submission-note" hidden>Check the existing values and fill in any missing details. Blank fields keep their current values unless you erase a populated optional field. The listed owner is never replaced automatically. Only the primary repository is editable here; additional repositories are kept.</p>
+        <div id="submission-fields"></div>
+        <p id="submission-error" class="submission-error" role="alert" tabindex="-1" hidden></p>
+        <div class="submission-actions"><button class="button primary" type="submit">Review submission</button></div>
+      </form>
+      <section id="submission-review" aria-labelledby="submission-review-title" hidden>
+        <h3 id="submission-review-title" tabindex="-1">Review before continuing</h3>
+        <p class="submission-note">Nothing has been submitted. The link opens a prefilled GitHub issue in a new tab. Check the values there, sign in if needed, tick Ownership Confirmation and submit the issue yourself.</p>
+        <p id="submission-missing" class="submission-note" hidden></p>
+        <dl id="submission-summary" class="detail-grid"></dl>
+        <div class="submission-actions"><button id="revise-submission" class="button secondary" type="button">Back to edit</button><a id="continue-submission" class="button primary" target="_blank" rel="noopener noreferrer">Continue to GitHub <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a></div>
+      </section>
+    </div>
+  </dialog>
 </body>
 </html>
